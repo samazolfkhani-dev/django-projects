@@ -1,0 +1,159 @@
+{% extends 'parent/base.html' %}
+
+{% block title %}Add New Author{% endblock %}
+
+{% block body %}
+
+<section class="author-form-page">
+
+    <!-- =====================================================
+         HEADER
+         ===================================================== -->
+
+    <header class="author-form-header">
+
+        <span class="author-form-eyebrow">
+            LIBRARY MANAGEMENT
+        </span>
+
+        <h1>
+            Add a new
+            <span>author.</span>
+        </h1>
+
+        <p>
+            Add an author to the Horizon Library collection
+            and provide their basic information.
+        </p>
+
+    </header>
+
+
+    <!-- =====================================================
+         FORM
+         ===================================================== -->
+
+    <section class="author-form-section">
+
+        <div class="author-form-heading">
+
+            <div>
+
+                <span>
+                    AUTHOR INFORMATION
+                </span>
+
+                <h2>
+                    Create author profile
+                </h2>
+
+            </div>
+
+            <span class="author-form-number">
+                01
+            </span>
+
+        </div>
+
+
+        <form
+            method="post"
+            enctype="multipart/form-data"
+            class="author-form"
+        >
+
+            {% csrf_token %}
+
+
+            {% if form.non_field_errors %}
+
+                <div class="author-form-errors">
+
+                    {% for error in form.non_field_errors %}
+
+                        <p>
+                            {{ error }}
+                        </p>
+
+                    {% endfor %}
+
+                </div>
+
+            {% endif %}
+
+
+            {% for field in form %}
+
+                <div
+                    class="author-form-field
+                    {% if field.errors %}has-error{% endif %}"
+                >
+
+                    <label for="{{ field.id_for_label }}">
+                        {{ field.label }}
+                    </label>
+
+
+                    {% if field.help_text %}
+
+                        <span class="author-form-help">
+                            {{ field.help_text }}
+                        </span>
+
+                    {% endif %}
+
+
+                    {{ field }}
+
+
+                    {% if field.errors %}
+
+                        <div class="author-field-errors">
+
+                            {% for error in field.errors %}
+
+                                <p>
+                                    {{ error }}
+                                </p>
+
+                            {% endfor %}
+
+                        </div>
+
+                    {% endif %}
+
+                </div>
+
+            {% endfor %}
+
+
+            <!-- =================================================
+                 ACTIONS
+                 ================================================= -->
+
+            <div class="author-form-actions">
+
+                <button
+                    type="submit"
+                    class="author-form-submit"
+                >
+
+                    <span>
+                        Create author
+                    </span>
+
+                    <span>
+                        →
+                    </span>
+
+                </button>
+
+            </div>
+
+        </form>
+
+    </section>
+
+</section>
+
+{% endblock %}

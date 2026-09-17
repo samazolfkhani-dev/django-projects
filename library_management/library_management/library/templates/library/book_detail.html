@@ -1,161 +1,1048 @@
 {% extends 'parent/base.html' %}
-    {% block title %}Book-Detail{% endblock %}
-    {% block body %}
-    <div class="book" data-book-id="{{ book.id }}">
-    <h2>{{ book.title }}</h2>
-    <h4>Title : {{ book.title }}</h4>
-    <h4>
-        <a href="{% url 'library:author_detail' book.author.id %}">
-            Author : {{ book.author }}
-        </a>
-    </h4>
-    <h4>
-        <a href="{% url 'library:publisher_detail' book.publisher.id %}">
-            Publisher : {{ book.publisher }}
-        </a>
-    </h4>
-    <p>Category : {{ book.category }}</p>
-    <p>Summary : {{ book.description }}</p>
-    <p>ISBN : {{ book.isbn }}</p>
-    <p>Publication Date : {{ book.publication_date }}</p>
-    <p>Pages : {{ book.pages }}</p>
-    <p>Total copies : {{ book.total_copies }}</p>
-    <p>Total Available Copies : {{ book.total_available_copies }}</p>
-    <p>
-        Tags :
-        {% for tag in book.tags.all %}
-            {{ tag.name }}
-            {% if not forloop.last %}, {% endif %}
-        {% endfor %}
-    </p>
-    <br>
-    {% if book.total_available_copies > 0 %}
-        <button class="loan">Loan</button>
-    {% else %}
-        <p>Not Available</p>
-    {% endif %}
-    <button class="like-button">
-        {% if request.user in book.likes.all %}
-            Unlike
-        {% else %}
-            Like
-        {% endif %}
-    </button>
-    <span class="likes-count">
-        {{ book.likes.count }}
-    </span>
-</div>
-        <table>
-            <tr>
+{% load static %}
+
+{% block title %}{{ book.title }}{% endblock %}
+
+{% block body %}
+
+<section class="book-detail-page"><!-- =====================================================
+     HERO
+     ===================================================== -->
+
+<section class="book-detail-hero">
+
+    <div class="book-detail-hero-inner">
+
+        <!-- COVER -->
+
+        <div class="book-detail-cover">
+
+            {% if book.images.all %}
+
                 {% for image in book.images.all %}
-                    {% if image %}
-                    <td>
-                        <img src="{{ image.image_file.url }}" width="200" height="250">
-                    </td>
+
+                    {% if forloop.first %}
+
+                        <img
+                            src="{{ image.image_file.url }}"
+                            alt="{{ image.title|default:book.title }}"
+                        >
+
                     {% endif %}
+
                 {% endfor %}
-            </tr>
-        </table>
-        <br>
-        {% if user.role == "Li" or user.is_superuser %}
-            <a href="{% url 'library:delete_book' book.id %}">Delete Book</a>
-            <br>
-            <a href="{% url 'library:edit_book' book.id %}">Edit Book</a>
-        {% endif %}
-        <hr>
-<p>Comment List : </p>
-        {% for cm in comments %}
-            {{ cm.user.username }} :
-            {{ cm.body | linebreaks}}
-            <br>
-        {% empty %}
-            no comments!
-        {% endfor %}
-{% include "partials/pagination.html" with page=comments %}
-<hr>
-{% if user.is_authenticated %}
-    <form method="post" action="{% url 'library:book_comment' book.id %}">
-        {% csrf_token %}
-        {{ form.as_p }}
-        <input type="submit" value="Submit">
-    </form>
-{% else %}
-    <h4>For Adding Comment You Have To Login!</h4>
-    <p><a href="{% url 'library:login' %}">Login</a></p>
-{% endif %}
-<hr>
-        <h3>Similar Books :</h3>
-            {% for book in similar_books %}
-                <a href="{{ book.get_absolute_url }}">
-                    {{ book.title }} by {{ book.author }}
-                    <br>
-                    {% for tag in book.tags.all %}
-                        {{ tag.name}}
-                        {% if not forloop.last %} , {% endif %}
-                    {% endfor %}
-                    <br>
-                    <br>
+
+            {% else %}
+
+                <div class="book-detail-no-cover">
+
+                    <span>HORIZON</span>
+                    <strong>NO COVER</strong>
+
+                </div>
+
+            {% endif %}
+
+        </div>
+
+
+        <!-- INTRO -->
+
+        <div class="book-detail-intro">
+
+            <span class="section-eyebrow">
+                HORIZON COLLECTION
+            </span>
+
+            <h1>
+                {{ book.title }}
+            </h1>
+
+
+            <div class="book-detail-author">
+
+                <span>BY</span>
+
+                <a href="{% url 'library:author_detail' book.author.id %}">
+                    {{ book.author }}
                 </a>
+
+            </div>
+
+
+            <div class="book-detail-category">
+
+                <span class="category-icon">
+
+                    <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        xmlns="http://www.w3.org/2000/svg"
+                    >
+                        <path
+                            d="M4 19.5V5.5C4 4.67 4.67 4 5.5 4H19"
+                            stroke="currentColor"
+                            stroke-width="1.5"
+                            stroke-linecap="round"
+                        />
+                        <path
+                            d="M7 20H19.5C19.78 20 20 19.78 20 19.5V4"
+                            stroke="currentColor"
+                            stroke-width="1.5"
+                            stroke-linecap="round"
+                        />
+                        <path
+                            d="M7 20C5.34 20 4 18.66 4 17"
+                            stroke="currentColor"
+                            stroke-width="1.5"
+                            stroke-linecap="round"
+                        />
+                    </svg>
+
+                </span>
+
+                {{ book.category }}
+
+            </div>
+
+
+            {% if book.description %}
+
+            <div class="book-detail-description">
+
+                <span class="detail-label">
+                    ABOUT THE BOOK
+                </span>
+
+                <p>
+                    {{ book.description }}
+                </p>
+
+            </div>
+
+            {% endif %}
+
+
+            <!-- ACTIONS -->
+
+            <div
+                class="book-detail-actions book"
+                data-book-id="{{ book.id }}"
+            >
+
+                {% if book.total_available_copies > 0 %}
+
+                    <button
+                        type="button"
+                        class="loan book-action-primary"
+                    >
+
+                        <span class="action-icon">
+
+                            <svg
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                xmlns="http://www.w3.org/2000/svg"
+                            >
+                                <path
+                                    d="M4 5.5C4 4.67 4.67 4 5.5 4H18.5C19.33 4 20 4.67 20 5.5V18.5C20 19.33 19.33 20 18.5 20H5.5C4.67 20 4 19.33 4 18.5V5.5Z"
+                                    stroke="currentColor"
+                                    stroke-width="1.5"
+                                />
+                                <path d="M8 8H16"
+                                    stroke="currentColor"
+                                    stroke-width="1.5"
+                                    stroke-linecap="round"
+                                />
+                                <path
+                                    d="M8 12H16"
+                                    stroke="currentColor"
+                                    stroke-width="1.5"
+                                    stroke-linecap="round"
+                                />
+                                <path
+                                    d="M8 16H12"
+                                    stroke="currentColor"
+                                    stroke-width="1.5"
+                                    stroke-linecap="round"
+                                />
+                            </svg>
+
+                        </span>
+
+                        <span>
+                            Request this book
+                        </span>
+
+                        <span class="action-arrow">
+                            →
+                        </span>
+
+                    </button>
+
+                {% else %}
+
+                    <button
+                        type="button"
+                        class="book-action-primary"
+                        disabled
+                    >
+
+                        <span class="action-icon">
+
+                            <svg
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                xmlns="http://www.w3.org/2000/svg"
+                            >
+                                <path
+                                    d="M4 5.5C4 4.67 4.67 4 5.5 4H18.5C19.33 4 20 4.67 20 5.5V18.5C20 19.33 19.33 20 18.5 20H5.5C4.67 20 4 19.33 4 18.5V5.5Z"
+                                    stroke="currentColor"
+                                    stroke-width="1.5"
+                                />
+                            </svg>
+
+                        </span>
+
+                        Currently unavailable
+
+                    </button>
+
+                {% endif %}
+
+
+                <!-- LIKE -->
+
+                <button
+                    type="button"
+                    class="like-button book-action-secondary"
+                    aria-label="Like this book"
+                >
+
+                    <span class="like-icon">
+
+                        <svg
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            xmlns="http://www.w3.org/2000/svg"
+                        >
+                            <path
+                                d="M20.84 8.61C20.89 5.7 18.55 3.5 15.75 3.5C14.09 3.5 12.62 4.31 11.75 5.57C10.88 4.31 9.41 3.5 7.75 3.5C4.95 3.5 2.61 5.7 2.66 8.61C2.74 13.29 7.92 16.46 11.75 19.5C15.58 16.46 20.76 13.29 20.84 8.61Z"
+                                stroke="currentColor"
+                                stroke-width="1.6"
+                                stroke-linejoin="round"
+                            />
+                        </svg>
+
+                    </span>
+
+                    <span class="like-text">
+
+                        {% if request.user in book.likes.all %}
+                            Unlike
+                        {% else %}
+                            Like
+                        {% endif %}
+
+                    </span>
+
+                    <span class="likes-count book-likes-count">
+                        {{ book.likes.count }}
+                    </span>
+
+                </button>
+
+            </div>
+
+
+            <!-- AVAILABILITY -->
+
+            <div class="book-availability">
+
+                <span class="availability-icon">
+
+                    {% if book.total_available_copies > 0 %}
+
+                        <svg
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            xmlns="http://www.w3.org/2000/svg"
+                        >
+                            <circle
+                                cx="12"
+                                cy="12"
+                                r="8"
+                                stroke="currentColor"
+                                stroke-width="1.5"
+                            />
+                            <path
+                                d="M8.5 12L10.8 14.3L15.5 9.7"
+                                stroke="currentColor"
+                                stroke-width="1.7"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                            />
+                        </svg>
+
+                    {% else %}
+
+                        <svg
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            xmlns="http://www.w3.org/2000/svg"
+                        >
+                            <circle
+                                cx="12"
+                                cy="12"
+                                r="8"
+                                stroke="currentColor"
+                                stroke-width="1.5"
+                            />
+                            <path
+                                d="M9 9L15 15"
+                                stroke="currentColor"
+                                stroke-width="1.5"
+                                stroke-linecap="round"
+                            />
+                            <path
+                                d="M15 9L9 15"
+                                stroke="currentColor"
+                                stroke-width="1.5"
+                                stroke-linecap="round"
+                            />
+                        </svg>
+
+                    {% endif %}
+
+                </span>
+
+                <span>
+
+                    {% if book.total_available_copies > 0 %}
+
+                        <strong>
+                            {{ book.total_available_copies }}
+                        </strong>
+
+                        copies currently available
+
+                    {% else %}
+
+                        No copies currently available
+
+                    {% endif %}
+
+                </span>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- =====================================================
+     BOOK DETAILS
+     ===================================================== -->
+
+<section class="book-detail-information">
+
+    <div class="book-detail-section-heading">
+
+        <div>
+
+            <span class="section-eyebrow">
+                DETAILS
+            </span>
+
+            <h2>
+                About this edition
+            </h2>
+
+        </div>
+
+        <span class="section-heading-mark">
+            01
+        </span>
+
+    </div>
+
+
+    <div class="book-detail-info-grid">
+
+        <div class="book-info-item">
+
+            <span class="detail-label">
+                ISBN
+            </span>
+
+            <strong>
+                {{ book.isbn }}
+            </strong>
+
+        </div>
+
+
+        <div class="book-info-item">
+
+            <span class="detail-label">
+                PUBLICATION DATE
+            </span>
+
+            <strong>
+                {{ book.publication_date }}
+            </strong>
+
+        </div>
+
+
+        <div class="book-info-item">
+
+            <span class="detail-label">
+                PAGES
+            </span>
+
+            <strong>
+                {{ book.pages }}
+            </strong>
+
+        </div>
+
+
+        <div class="book-info-item">
+
+            <span class="detail-label">
+                TOTAL COPIES
+            </span>
+
+            <strong>
+                {{ book.total_copies }}
+            </strong>
+
+        </div>
+
+
+        <div class="book-info-item">
+
+            <span class="detail-label">
+                AVAILABLE
+            </span>
+
+            <strong>
+                {{ book.total_available_copies }}
+            </strong>
+
+        </div>
+
+
+        <div class="book-info-item">
+
+            <span class="detail-label">
+                PUBLISHED BY
+            </span>
+
+            <a href="{% url 'library:publisher_detail' book.publisher.id %}">
+
+                {{ book.publisher }}
+            </a>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- =====================================================
+     TAGS
+     ===================================================== -->
+
+{% if book.tags.all %}
+
+<section class="book-detail-tags-section">
+
+    <div>
+
+        <span class="section-eyebrow">
+            DISCOVER
+        </span>
+
+        <h2>
+            Explore related subjects
+        </h2>
+
+    </div>
+
+
+    <div class="book-detail-tags">
+
+        {% for tag in book.tags.all %}
+
+            <a href="{% url 'library:book_list_by_tag' tag.slug %}">
+                <span>#</span>{{ tag.name }}
+            </a>
+
+        {% endfor %}
+
+    </div>
+
+</section>
+
+{% endif %}
+
+
+<!-- =====================================================
+     GALLERY
+     ===================================================== -->
+
+{% if book.images.all %}
+
+<section class="book-detail-gallery">
+
+    <div class="book-detail-section-heading">
+
+        <div>
+
+            <span class="section-eyebrow">
+                THE EDITION
+            </span>
+
+            <h2>
+                Inside the book
+            </h2>
+
+        </div>
+
+        <span class="section-heading-mark">
+            02
+        </span>
+
+    </div>
+
+
+    <div class="book-gallery-grid">
+
+        {% for image in book.images.all %}
+
+            {% if image %}
+
+                <figure class="book-gallery-item">
+
+                    <img
+                        src="{{ image.image_file.url }}"
+                        alt="{{ image.title|default:book.title }}"
+                        loading="lazy"
+                    >
+
+                    {% if image.title %}
+
+                        <figcaption>
+                            {{ image.title }}
+                        </figcaption>
+
+                    {% endif %}
+
+                </figure>
+
+            {% endif %}
+
+        {% endfor %}
+
+    </div>
+
+</section>
+
+{% endif %}
+
+
+<!-- =====================================================
+     LIBRARIAN
+     ===================================================== -->
+
+{% if user.role == "Li" or user.is_superuser %}
+
+<section class="book-admin-section">
+
+    <div>
+
+        <span class="section-eyebrow">
+            LIBRARIAN
+        </span>
+
+        <h2>
+            Manage this book
+        </h2>
+
+    </div>
+
+
+    <div class="book-admin-actions">
+
+        <a
+            href="{% url 'library:edit_book' book.id %}"
+            class="book-admin-edit"
+        >
+            Edit book
+        </a>
+
+        <a
+            href="{% url 'library:delete_book' book.id %}"
+            class="book-admin-delete"
+        >
+            Delete book
+        </a>
+
+    </div>
+
+</section>
+
+{% endif %}
+
+
+<!-- =====================================================
+     COMMENTS
+     ===================================================== -->
+
+<section class="book-comments-section">
+
+    <div class="book-detail-section-heading">
+
+        <div>
+
+            <span class="section-eyebrow">
+                READERS
+            </span>
+
+            <h2>
+                What readers say
+            </h2>
+
+        </div>
+
+        <span class="section-heading-mark">
+            03
+        </span>
+
+    </div>
+
+
+    <div class="book-comments-layout">
+
+
+        <!-- COMMENTS -->
+
+        <div class="book-comments-list">
+
+            {% for cm in comments %}
+
+                <article class="book-comment">
+
+                    <div class="book-comment-number">
+
+                        {{ forloop.counter }}
+
+                    </div>
+
+
+                    <div class="book-comment-content">
+
+                        <div class="book-comment-author">
+
+                            <span class="comment-user-icon">
+
+                                <svg
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    xmlns="http://www.w3.org/2000/svg"
+                                >
+                                    <circle
+                                        cx="12"
+                                        cy="8"
+                                        r="3"
+                                        stroke="currentColor"
+                                        stroke-width="1.5"
+                                    />
+
+                                    <path
+                                        d="M5 20C5.6 16.8 8.3 15 12 15C15.7 15 18.4 16.8 19 20"
+                                        stroke="currentColor"
+                                        stroke-width="1.5"
+                                        stroke-linecap="round"
+                                    />
+                                </svg>
+
+                            </span>
+
+                            <strong>
+                                {{ cm.user.username }}
+                            </strong>
+
+                        </div>
+
+
+                        <div class="book-comment-body">
+                            {{ cm.body|linebreaks }}
+                        </div>
+
+                    </div>
+
+                </article>
+
             {% empty %}
-                <p>No Similar Book!</p>
+
+                <div class="book-comments-empty">
+
+                    <span class="empty-symbol">
+                        ∅
+                    </span>
+
+                    <h3>
+                        No comments yet.
+                    </h3>
+
+                    <p>
+                        Be the first reader to share your thoughts.
+                    </p>
+
+                </div>
+
             {% endfor %}
-        <hr>
 
+        </div>
+
+
+        <!-- COMMENT FORM -->
+
+        <aside class="book-comment-form-wrapper">
+
+            {% if user.is_authenticated %}
+
+                <span class="detail-label">
+                    SHARE YOUR THOUGHTS
+                </span>
+
+                <h3>
+                    Leave a comment
+                </h3>
+
+                <p class="comment-form-intro">
+                    Your perspective might help another reader
+                    discover something new.
+                </p>
+
+
+                <form
+                    method="post"
+                    action="{% url 'library:book_comment' book.id %}"
+                    class="book-comment-form"
+                >
+
+                    {% csrf_token %}
+
+                    {{ form.as_p }}
+
+                    <button type="submit">
+                        <span>
+                            Publish comment
+                        </span>
+
+                        <span>
+                            →
+                        </span>
+                    </button>
+
+                </form>
+
+            {% else %}
+
+                <div class="book-login-comment">
+
+                    <span class="detail-label">
+                        JOIN THE CONVERSATION
+                    </span>
+
+                    <h3>
+                        Want to leave a comment?
+                    </h3>
+
+                    <p>
+                        Sign in to share your thoughts
+                        with other readers.
+                    </p>
+
+                    <a href="{% url 'library:login' %}">
+                        Login →
+                    </a>
+
+                </div>
+
+            {% endif %}
+
+        </aside>
+
+    </div>
+
+
+    <div class="book-comments-pagination">
+
+        {% include "partials/pagination.html" with page=comments %}
+
+    </div>
+
+</section>
+
+
+<!-- =====================================================
+     SIMILAR BOOKS
+     ===================================================== -->
+
+<section class="similar-books-section">
+
+    <div class="book-detail-section-heading">
+
+        <div>
+
+            <span class="section-eyebrow">
+                YOU MAY ALSO LIKE
+            </span>
+
+            <h2>
+                Continue exploring.
+            </h2>
+
+        </div>
+
+        <span class="section-heading-mark">
+            04
+        </span>
+
+    </div>
+
+
+    <div class="similar-books-grid">
+
+        {% for similar_book in similar_books %}
+
+            <article class="similar-book-card">
+
+                <a
+                    href="{{ similar_book.get_absolute_url }}"
+                    class="similar-book-cover"
+                >
+
+{% if similar_book.prefetched_images %}
+
+                        <img
+                            src="{{ similar_book.prefetched_images.0.image_file.url }}"
+                            alt="{{ similar_book.title }}"
+                            loading="lazy"
+                        >
+
+                    {% else %}
+
+                        <div class="similar-book-no-cover">
+                            HORIZON
+                        </div>
+
+                    {% endif %}
+
+                </a>
+
+
+                <div class="similar-book-content">
+
+                    <span class="detail-label">
+                        {{ similar_book.category }}
+                    </span>
+
+                    <h3>
+
+                        <a href="{{ similar_book.get_absolute_url }}">
+                            {{ similar_book.title }}
+                        </a>
+
+                    </h3>
+
+                    <p>
+                        {{ similar_book.author }}
+                    </p>
+
+
+                    {% if similar_book.tags.all %}
+
+                        <div class="similar-book-tags">
+
+                            {% for tag in similar_book.tags.all %}
+
+                                <span>
+                                    #{{ tag.name }}
+                                </span>
+
+                            {% endfor %}
+
+                        </div>
+
+                    {% endif %}
+
+                </div>
+
+            </article>
+
+        {% empty %}
+
+            <div class="similar-books-empty">
+
+                <p>
+                    No similar books found.
+                </p>
+
+            </div>
+
+        {% endfor %}
+
+    </div>
+
+</section>
+
+</section><!-- =========================================================
+     AJAX
+     ========================================================= -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+
 <script>
-$(document).ready(function() {
-    $('.like-button').click(function() {
+
+$(document).ready(function () {
+
+
+    /* =====================================================
+       LIKE
+       ===================================================== */
+
+    $('.like-button').click(function () {
+
         var button = $(this);
+
         var book = button.closest('.book');
+
         var book_id = book.data('book-id');
+
         var likesCount = book.find('.likes-count');
+
         var csrf = '{{ csrf_token }}';
+
+
         $.ajax({
+
             type: 'POST',
+
             url: "{% url 'library:book_like' %}",
+
             data: {
+
                 'book_id': book_id,
+
                 'csrfmiddlewaretoken': csrf
+
             },
-            success: function(data) {
+
+            success: function (data) {
+
                 if (data.liked) {
-                    button.text('Unlike');
+
+                    button.find('.like-text').text('Unlike');
+
+                    button.find('.like-icon svg').addClass('is-liked');
+
                 } else {
-                    button.text('Like');
+
+                    button.find('.like-text').text('Like');
+
+                    button.find('.like-icon svg').removeClass('is-liked');
+
                 }
+
                 likesCount.text(data.likes_count);
+
             }
+
         });
+
     });
-    $('.loan').click(function(){
-        var button = $(this)
-        var book = button.closest('.book')
-        var book_id = book.data('book-id')
+
+
+    /* =====================================================
+       REQUEST / LOAN
+       ===================================================== */
+
+    $('.loan').click(function () {
+
+        var button = $(this);
+
+        var book = button.closest('.book');
+
+        var book_id = book.data('book-id');
+
+
         $.ajax({
-            type: "POST" ,
-            url: "{% url 'library:book_request' %}" ,
+
+            type: "POST",
+
+            url: "{% url 'library:book_request' %}",
+
             data: {
-                'book_id': book_id ,
-                'csrfmiddlewaretoken' : '{{ csrf_token }}'
+
+                'book_id': book_id,
+
+                'csrfmiddlewaretoken': '{{ csrf_token }}'
+
             },
 
-            success: function(data){
+            success: function (data) {
+
                 if (data.success) {
-                    button.text('In Progress');
-                    button.prop('disabled' , true) ;
-                    showMessage(data.message , data.message_type)
+
+                    button.find('span:not(.action-icon):not(.action-arrow)').first().text(
+                        'Request in progress'
+                    );
+
+                    button.prop('disabled', true);
+
+                    if (typeof showMessage === 'function') {
+
+                        showMessage(
+                            data.message,
+                            data.message_type);
+
+                    }
+
+                } else {
+
+                    if (typeof showMessage === 'function') {
+
+                        showMessage(
+                            data.message,
+                            data.message_type
+                        );
+
+                    }
+
                 }
-                else {
-                    showMessage(data.message , data.message_type)
-                }
+
             },
 
-            error : function(error){
-                console.log(error)
-            },
+            error: function (error) {
+
+                console.log(error);
+
+            }
+
         });
-    });
-});
-</script>
 
+    });
+
+});
+
+</script> 
 {% endblock %}

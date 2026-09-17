@@ -1,5 +1,90 @@
-<form method="get" action="{% url 'library:search' %}">
-    {% csrf_token %}
-    <input type="text" name="query" required placeholder="Enter Word To Search ...">
-    <input type="submit" value="search">
-</form>
+<header class="site-header"><div class="header-inner">
+
+    <a href="{% url 'library:index' %}" class="brand">
+
+        <span class="brand-mark">
+            H
+        </span>
+
+        <span class="brand-copy">
+            <span class="brand-name">
+                Horizon
+            </span>
+
+            <span class="brand-subtitle">
+                LIBRARY
+            </span>
+        </span>
+
+    </a>
+
+    <form
+        class="global-search"
+        method="get"
+        action="{% url 'library:search' %}"
+    >
+
+        <label
+            class="sr-only"
+            for="global-search-input"
+        >
+            Search the library
+        </label>
+
+        <span class="search-icon" aria-hidden="true">
+            ⌕
+        </span>
+
+        <input
+            id="global-search-input"
+            type="search"
+            name="query"
+            placeholder="Search books, authors, publishers..."
+            autocomplete="off"
+            required
+        >
+
+        <button type="submit">
+            Search
+        </button>
+
+    </form>
+
+    <div class="header-actions">
+
+        {% if request.user.is_authenticated %}
+
+            <div class="user-greeting">
+                <span class="user-greeting-label">
+                    Welcome
+                </span>
+
+                <span class="user-greeting-name">
+                    {{ request.user.first_name|default:request.user.username }}
+                </span>
+            </div>
+
+        {% else %}
+
+            <a
+                href="{% url 'library:login' %}"
+                class="header-login"
+            >
+                Sign in
+            </a>
+            
+            <a
+                href="{% url 'library:member_register' %}"
+                class="header-login"
+            >
+                Register
+            </a>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+</header>
+

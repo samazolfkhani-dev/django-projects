@@ -1,23 +1,276 @@
 {% extends 'parent/base.html' %}
-    {% block title %}Book-List{% endblock %}
-    {% block body %}
-        <h1>List Of Books in Horizon Library : </h1>
-        {% for book in books %}
-            {% if book.prefetched_images %}
-                <img src="{{ book.prefetched_images.0.image_file.url }}" width="250" height="250" alt="{{ book.prefetched_images.0.title }}">
-            {% endif %}
-            <h3><a href="{% url 'library:book_detail' book.id %}">Title : {{ book.title }}</a></h3>
-            <p>Author : {{ book.author }}</p>
-            <p>Publisher : {{ book.publisher }}</p>
-            <p>Category : {{ book.category }}</p>
-            <br>
-            {% for tag in book.tags.all %}
-                <a href="{% url 'library:book_list_by_tag' tag.slug %}">{{ tag.name }}</a>
-                {% if not forloop.last %} , {% endif %}
+{% load static %}
+
+{% block title %}Books{% endblock %}
+
+{% block body %}
+
+<section class="books-page">
+
+    <!-- =====================================================
+         PAGE HEADER / HERO
+         ===================================================== -->
+
+    <header class="books-header">
+
+        <!-- HERO BACKGROUND IMAGE -->
+        <div class="books-header-background">
+            <img
+                src="{% static 'library/images/book.jpg' %}"
+                alt="Elegant library interior"
+            >
+        </div>
+
+        <!-- DARK LUXURY OVERLAY -->
+        <div class="books-header-overlay"></div>
+
+
+        <!-- HERO CONTENT -->
+        <div class="books-header-content">
+
+            <span class="section-eyebrow">
+                THE COLLECTION
+            </span>
+
+            <h1>
+                Discover your
+                <span>next story.</span>
+            </h1>
+
+            <p>
+                Explore the Horizon collection and discover
+                books worth remembering.
+            </p>
+
+        </div>
+
+
+        <!-- HORIZON MARK -->
+        <div class="books-header-mark">
+
+            <span>H</span>
+
+            <small>
+                HORIZON<br>
+                LIBRARY
+            </small>
+
+        </div>
+
+    </header>
+
+
+    <!-- =====================================================
+         BOOK COLLECTION
+         ===================================================== -->
+
+    <section class="books-collection">
+
+
+        <!-- COLLECTION HEADER -->
+
+        <div class="books-collection-top">
+
+            <div>
+
+                <span class="collection-label">
+                    LIBRARY CATALOG
+                </span>
+
+                <h2>
+                    All Books
+                </h2>
+
+            </div>
+
+
+            <span class="collection-count">
+                {{ books.paginator.count }} BOOKS
+            </span>
+
+        </div>
+
+
+
+        <!-- =================================================
+             BOOK GRID
+             ================================================= -->
+
+        <div class="books-grid">
+
+            {% for book in books %}
+
+            <article class="book-card">
+
+
+                <!-- =========================================
+                     BOOK COVER
+                     ========================================= -->
+
+                <a
+                    href="{% url 'library:book_detail' book.id %}"
+                    class="book-card-image"
+                >
+
+                    {% if book.prefetched_images %}
+
+                        <img
+                            src="{{ book.prefetched_images.0.image_file.url }}"
+                            alt="{{ book.prefetched_images.0.title }}"
+                            loading="lazy"
+                        >
+
+                    {% else %}
+
+                        <div class="book-image-placeholder">
+
+                            <span>
+                                HORIZON
+                            </span>
+
+                            <strong>
+                                NO COVER
+                            </strong>
+
+                        </div>
+
+                    {% endif %}
+
+
+                    <!-- IMAGE OVERLAY -->
+
+                    <div class="book-card-image-overlay"></div>
+
+
+                    <!-- VIEW BOOK -->
+
+                    <span class="book-card-view">
+                        View book →
+                    </span>
+
+                </a>
+
+
+
+                <!-- =========================================
+                     BOOK INFORMATION
+                     ========================================= -->
+
+                <div class="book-card-content">
+
+
+                    <!-- CATEGORY -->
+
+                    <div class="book-card-meta">
+
+                        <span>
+                            {{ book.category }}
+                        </span>
+
+                    </div>
+
+
+
+                    <!-- TITLE -->
+
+                    <h3>
+
+                        <a
+                            href="{% url 'library:book_detail' book.id %}"
+                        >
+                            {{ book.title }}
+                        </a>
+
+                    </h3>
+
+
+
+                    <!-- AUTHOR -->
+
+                    <p class="book-card-author">
+                        {{ book.author }}
+                    </p>
+
+
+
+                    <!-- PUBLISHER -->
+
+                    <p class="book-card-publisher">
+                        {{ book.publisher }}
+                    </p>
+
+
+
+                    <!-- =====================================
+                         TAGS
+                         ===================================== -->
+
+                    {% if book.tags.all %}
+
+                    <div class="book-card-tags">
+
+                        {% for tag in book.tags.all %}
+
+                            <a
+                                href="{% url 'library:book_list_by_tag' tag.slug %}"
+                            >
+                                #{{ tag.name }}
+                            </a>
+
+                        {% endfor %}
+
+                    </div>
+
+                    {% endif %}
+
+
+                </div>
+
+            </article>
+
+
+            <!-- =================================================
+                 EMPTY STATE
+                 ================================================= -->
+
+            {% empty %}
+
+            <div class="books-empty">
+
+                <span class="empty-mark">
+                    ∅
+                </span>
+
+                <h2>
+                    No books found.
+                </h2>
+
+                <p>
+                    The collection is currently empty.
+                </p>
+
+            </div>
+
             {% endfor %}
-            <hr>
-            <br>
-        {% endfor %}
-    {% include "partials/pagination.html" with page=books %}
+
+        </div>
+
+    </section>
+
+
+
+    <!-- =====================================================
+         PAGINATION
+         ===================================================== -->
+
+    <div class="books-pagination">
+
+        {% include "partials/pagination.html" with page=books %}
+
+    </div>
+
+
+</section>
+
 {% endblock %}
 

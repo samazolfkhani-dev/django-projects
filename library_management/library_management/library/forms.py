@@ -115,3 +115,13 @@ class RequestForm(forms.ModelForm):
     class Meta:
         model = Request 
         fields = []
+
+class CreateAuthorForm(forms.ModelForm):
+    class Meta:
+        model = Author
+        fields = ['first_name' , 'last_name' , 'biography' , 'birth_date' , 'nationality' , 'photo']
+
+class CreatePublisherForm(forms.ModelForm):
+    class Meta:
+        model = Publisher
+        fields = ['name' , 'address' , 'phone' , 'email' , 'website_url' , 'photo']

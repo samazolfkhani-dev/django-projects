@@ -1,8 +1,85 @@
-        {% for author in authors %}
-            {% if autor.photo%}
-                <img src="{{ autor.photo.url }}" width="250" height="250" alt="Author Photo">
-            {% endif %}
-            <h3><a href ="{% url 'library:author_detail' author.id %}" >Name : {{ author.first_name }} {{ author.last_name }}</a></h3>
-            <h3>Bio : {{ author.biography | truncatewords:4}}</h3>
-            <hr>
-        {% endfor %}
+{% for author in authors %}
+
+<article class="author-card">
+
+    <a
+        href="{% url 'library:author_detail' author.id %}"
+        class="author-card-image"
+    >
+
+        {% if author.photo %}
+
+            <img
+                src="{{ author.photo.url }}"
+                alt="{{ author.first_name }} {{ author.last_name }}"
+                loading="lazy"
+            >
+
+        {% else %}
+
+            <div class="author-no-photo">
+
+                <span>
+                    {{ author.first_name|first|upper }}{{ author.last_name|first|upper }}
+                </span>
+
+            </div>
+
+        {% endif %}
+
+        <div class="author-image-overlay"></div>
+
+        <span class="author-view">
+            View profile
+            <span>→</span>
+        </span>
+
+    </a>
+
+
+    <div class="author-card-content">
+
+        <span class="author-card-number">
+            +
+        </span>
+
+        <div class="author-card-rule"></div>
+
+        <h3>
+
+            <a href="{% url 'library:author_detail' author.id %}">
+
+                {{ author.first_name }}
+                {{ author.last_name }}
+
+            </a>
+
+        </h3>
+
+        {% if author.biography %}
+
+            <p>
+                {{ author.biography|truncatewords:22 }}
+            </p>
+
+        {% else %}
+
+            <p class="author-no-bio">
+                Biography not available.
+            </p>
+
+        {% endif %}
+
+        <a
+            href="{% url 'library:author_detail' author.id %}"
+            class="author-card-link"
+        >
+            Explore author
+            <span>↗️</span>
+        </a>
+
+    </div>
+
+</article>
+
+{% endfor %}

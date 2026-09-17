@@ -1,0 +1,170 @@
+{% extends 'parent/base.html' %}
+
+{% block title %}Add New Publisher{% endblock %}
+
+{% block body %}
+
+<section class="publisher-form-page">
+
+
+    <!-- =====================================================
+         HEADER
+         ===================================================== -->
+
+    <header class="publisher-form-header">
+
+        <span class="publisher-form-eyebrow">
+            LIBRARY MANAGEMENT
+        </span>
+
+        <h1>
+            Add a new
+            <span>publisher.</span>
+        </h1>
+
+        <p>
+            Add a publishing house to the Horizon Library collection
+            and provide its contact information.
+        </p>
+
+    </header>
+
+
+    <!-- =====================================================
+         FORM
+         ===================================================== -->
+
+    <section class="publisher-form-section">
+
+        <div class="publisher-form-heading">
+
+            <div>
+
+                <span>
+                    PUBLISHER INFORMATION
+                </span>
+
+                <h2>
+                    Create publisher profile
+                </h2>
+
+            </div>
+
+            <span class="publisher-form-number">
+                01
+            </span>
+
+        </div>
+
+
+        <form
+            method="post"
+            enctype="multipart/form-data"
+            class="publisher-form"
+        >
+
+            {% csrf_token %}
+
+
+            <!-- =================================================
+                 NON-FIELD ERRORS
+                 ================================================= -->
+
+            {% if form.non_field_errors %}
+
+                <div class="publisher-form-errors">
+
+                    {% for error in form.non_field_errors %}
+
+                        <p>
+                            {{ error }}
+                        </p>
+
+                    {% endfor %}
+
+                </div>
+
+            {% endif %}
+
+
+            <!-- =================================================
+                 FORM FIELDS
+                 ================================================= -->
+
+            {% for field in form %}
+
+                <div
+                    class="
+                        publisher-form-field
+                        {% if field.errors %}has-error{% endif %}
+                    "
+                >
+
+                    <label for="{{ field.id_for_label }}">
+                        {{ field.label }}
+                    </label>
+
+
+                    {% if field.help_text %}
+
+                        <span class="publisher-form-help">
+                            {{ field.help_text }}
+                        </span>
+
+                    {% endif %}
+
+
+                    {{ field }}
+
+
+                    {% if field.errors %}
+
+                        <div class="publisher-field-errors">
+
+                            {% for error in field.errors %}
+
+                                <p>
+                                    {{ error }}
+                                </p>
+
+                            {% endfor %}
+
+                        </div>
+
+                    {% endif %}
+
+                </div>
+
+            {% endfor %}
+
+
+            <!-- =================================================
+                 SUBMIT
+                 ================================================= -->
+
+            <div class="publisher-form-actions">
+
+                <button
+                    type="submit"
+                    class="publisher-form-submit"
+                >
+
+                    <span>
+                        Create publisher
+                    </span>
+
+                    <span>
+                        →
+                    </span>
+
+                </button>
+
+            </div>
+
+        </form>
+
+    </section>
+
+</section>
+
+{% endblock %}

@@ -1,51 +1,332 @@
-    <form method="post">
-        {% if sent %}
-            <h2>Your Ticket Was Successfully Sent To Supporters</h2>
-        {% endif %}
-        {% csrf_token %}
-         Name :
-        <input type="text" name="name" required {% if form.name.value %} value="{{ form.name.value }}" {% endif %}>
-        <br>
-        Email :
-        <input type="email" name="email" {% if form.email.value %} value="{{ form.email.value }}" {% endif %}>
-        <br>
-        Phone :
-        <input type="text" name="phone" required maxlength="11" {% if form.phone.value %} value="{{ form.phone.value }}" {% endif %}>
-        <br>
-        Message :
-        <textarea name="message">
-            {% if form.message.value %}
-                {{ form.message.value }}
-            {% endif %}
-        </textarea>
-        <br>
-        <select name="subject">
-            {% if form.subject.value == "suggest" %}
-                <option value="suggest" selected>Suggest</option>
-            {% else %}
-                <option value="suggest">Suggest</option>
+{% extends 'parent/base.html' %}
+
+{% block title %}Contact Support{% endblock %}
+
+{% block body %}
+
+<section class="support-page">
+
+    <!-- =====================================================
+         HEADER
+         ===================================================== -->
+
+    <header class="support-header">
+
+        <span class="support-eyebrow">
+            HORIZON LIBRARY · SUPPORT
+        </span>
+
+        <h1>
+            How can we
+            <span>help?</span>
+        </h1>
+
+        <p>
+            Send a message to the Horizon Library support team.
+            You can share a suggestion, provide feedback, or report an issue.
+        </p>
+
+    </header>
+
+
+    <!-- =====================================================
+         SUCCESS MESSAGE
+         ===================================================== -->
+
+    {% if sent %}
+
+        <div class="support-success">
+
+            <span class="support-success-mark">
+                ✓
+            </span>
+
+            <div>
+
+                <span>
+                    MESSAGE SENT
+                </span>
+
+                <h2>
+                    Your ticket was successfully sent.
+                </h2>
+
+                <p>
+                    Our support team has received your message.
+                </p>
+
+            </div>
+
+        </div>
+
+    {% endif %}
+
+
+    <!-- =====================================================
+         FORM
+         ===================================================== -->
+
+    <section class="support-form-section">
+
+        <div class="support-section-heading">
+
+            <div>
+
+                <span>
+                    CONTACT SUPPORT
+                </span>
+
+                <h2>
+                    Send us a message
+                </h2>
+
+            </div>
+
+            <span class="support-section-number">
+                01
+            </span>
+
+        </div>
+
+
+        <form
+            method="post"
+            class="support-form"
+        >
+
+            {% csrf_token %}
+
+
+            <!-- =================================================
+                 NAME
+                 ================================================= -->
+
+            <div class="support-field">
+
+                <label for="support-name">
+                    Name
+                </label>
+
+                <input
+                    id="support-name"
+                    type="text"
+                    name="name"
+                    required
+                    value="{{ form.name.value|default:'' }}"
+                    autocomplete="name"
+                >
+
+                {% if form.name.errors %}
+
+                    <div class="support-field-errors">
+
+                        {% for error in form.name.errors %}
+                            <p>{{ error }}</p>
+                        {% endfor %}
+
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+
+            <!-- =================================================
+                 EMAIL
+                 ================================================= -->
+
+            <div class="support-field">
+
+                <label for="support-email">
+                    Email
+                </label>
+
+                <input
+                    id="support-email"
+                    type="email"
+                    name="email"
+                    value="{{ form.email.value|default:'' }}"
+                    autocomplete="email"
+                >
+
+                {% if form.email.errors %}
+
+                    <div class="support-field-errors">
+
+                        {% for error in form.email.errors %}
+                            <p>{{ error }}</p>
+                        {% endfor %}
+
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+
+            <!-- =================================================
+                 PHONE
+                 ================================================= -->
+
+            <div class="support-field">
+
+                <label for="support-phone">
+                    Phone
+                </label>
+
+                <input
+                    id="support-phone"
+                    type="text"
+                    name="phone"
+                    required
+                    maxlength="11"
+                    value="{{ form.phone.value|default:'' }}"
+                    autocomplete="tel"
+                >
+
+                {% if form.phone.errors %}
+
+                    <div class="support-field-errors">
+
+                        {% for error in form.phone.errors %}
+                            <p>{{ error }}</p>
+                        {% endfor %}
+
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+
+            <!-- =================================================
+                 SUBJECT
+                 ================================================= -->
+
+            <div class="support-field">
+
+                <label for="support-subject">
+                    Subject
+                </label>
+
+                <select
+                    id="support-subject"
+                    name="subject"
+                >
+
+                    <option
+                        value="suggest"
+                        {% if form.subject.value == "suggest" %}selected{% endif %}
+                    >
+                        Suggestion
+                    </option>
+
+                    <option
+                        value="feedback"
+                        {% if form.subject.value == "feedback" %}selected{% endif %}
+                    >
+                        Feedback
+                    </option>
+
+                    <option
+                        value="report"
+                        {% if form.subject.value == "report" %}selected{% endif %}
+                    >
+                        Report an issue
+                    </option>
+
+                </select>
+
+                {% if form.subject.errors %}
+
+                    <div class="support-field-errors">
+
+                        {% for error in form.subject.errors %}
+                            <p>{{ error }}</p>
+                        {% endfor %}
+
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+
+            <!-- =================================================
+                 MESSAGE
+                 ================================================= -->
+
+            <div class="support-field support-message-field">
+
+                <label for="support-message">
+                    Message
+                </label>
+
+                <textarea
+                    id="support-message"
+                    name="message"
+                    rows="8"
+                >{{ form.message.value|default:'' }}</textarea>
+
+                {% if form.message.errors %}
+
+                    <div class="support-field-errors">
+
+                        {% for error in form.message.errors %}
+                            <p>{{ error }}</p>
+                        {% endfor %}
+
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+
+            <!-- =================================================
+                 FORM ERRORS
+                 ================================================= -->
+
+            {% if form.non_field_errors %}
+
+                <div class="support-form-errors">
+
+                    {% for error in form.non_field_errors %}
+                        <p>{{ error }}</p>
+                    {% endfor %}
+
+                </div>
+
             {% endif %}
 
-            {% if form.subject.value == "feedback" %}
-                <option value="feedback" selected>Feedback</option>
-            {% else %}
-                <option value="feedback">Feedback</option>
-            {% endif %}
 
-            {% if form.subject.value == "report" %}
-                <option value="report" selected>Report</option>
-            {% else %}
-                <option value="report">Report</option>
-            {% endif %}
-        </select>
+            <!-- =================================================
+                 SUBMIT
+                 ================================================= -->
 
-        {% if form.errors %}
-            {% for field in form %}
-                {% for error in field.errors %}
-                    {{ field.label }} : {{ error }}
-                {% endfor %}
-            {% endfor %}
-        {% endif %}
+            <div class="support-form-actions">
 
-        <input type="submit" value="Submit">
-    </form>
+                <button
+                    type="submit"
+                    class="support-submit"
+                >
+
+                    <span>
+                        Send to support
+                    </span>
+
+                    <span>
+                        →
+                    </span>
+
+                </button>
+
+            </div>
+
+        </form>
+
+    </section>
+
+</section>
+
+{% endblock %}

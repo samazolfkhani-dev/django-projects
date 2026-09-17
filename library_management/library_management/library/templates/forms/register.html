@@ -1,10 +1,154 @@
 {% extends 'parent/base.html' %}
-{% block title %}Register Page{% endblock %}
+
+{% block title %}Register{% endblock %}
+
 {% block body %}
-    <h1>Please Enter Your Info :</h1>
-    <form method="post">
-        {% csrf_token %}
-        {{ form.as_p }}
-        <input type="submit" value="Register">
-    </form>
+
+<section class="register-page">
+
+    <!-- =====================================================
+         HEADER
+         ===================================================== -->
+
+    <header class="register-header">
+
+        <span class="register-eyebrow">
+            HORIZON LIBRARY
+        </span>
+
+        <h1>
+            Create your
+            <span>account.</span>
+        </h1>
+
+        <p>
+            Join the Horizon Library and become part of
+            a community of readers and learners.
+        </p>
+
+    </header>
+
+
+    <!-- =====================================================
+         FORM
+         ===================================================== -->
+
+    <section class="register-section">
+
+        <div class="register-section-heading">
+
+            <div>
+
+                <span>
+                    MEMBER REGISTRATION
+                </span>
+
+                <h2>
+                    Your information
+                </h2>
+
+            </div>
+
+            <span class="register-section-number">
+                01
+            </span>
+
+        </div>
+
+
+        <form
+            method="post"
+            class="register-form"
+        >
+
+            {% csrf_token %}
+
+
+            {% if form.non_field_errors %}
+
+                <div class="register-form-errors">
+
+                    {% for error in form.non_field_errors %}
+
+                        <p>
+                            {{ error }}
+                        </p>
+
+                    {% endfor %}
+
+                </div>
+
+            {% endif %}
+
+
+            {% for field in form %}
+
+                <div
+                    class="register-form-field
+                    {% if field.errors %}has-error{% endif %}"
+                >
+
+                    <label for="{{ field.id_for_label }}">
+                        {{ field.label }}
+                    </label>
+
+
+                    {% if field.help_text %}
+
+                        <span class="register-form-help">
+                            {{ field.help_text }}
+                        </span>
+
+                    {% endif %}
+
+
+                    {{ field }}
+
+
+                    {% if field.errors %}
+
+                        <div class="register-field-errors">
+
+                            {% for error in field.errors %}
+
+                                <p>
+                                    {{ error }}
+                                </p>
+
+                            {% endfor %}
+
+                        </div>
+
+                    {% endif %}
+
+                </div>
+
+            {% endfor %}
+
+
+            <div class="register-form-actions">
+
+                <button
+                    type="submit"
+                    class="register-submit"
+                >
+
+                    <span>
+                        Create account
+                    </span>
+
+                    <span>
+                        →
+                    </span>
+
+                </button>
+
+            </div>
+
+        </form>
+
+    </section>
+
+</section>
+
 {% endblock %}

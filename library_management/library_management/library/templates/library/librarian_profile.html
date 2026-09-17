@@ -1,56 +1,367 @@
 {% extends 'parent/base.html' %}
+
 {% block title %}Librarian Profile{% endblock %}
-    {% block body %}
-        <h3>Librarian Profile :</h3>
-        <h4><a href="{% url 'library:add_book' %}">Add New Book</a></h4>
-        <table style="width:50%; border-collapse: collapse;">
-            <tr>
-                <th style="border:2px solid orange;">Row</th>
-                <th style="border:2px solid orange;">Book Name</th>
-                <th style="border:2px solid orange;">Borrow Date</th>
-                <th style="border:2px solid orange;">Due Date</th>
-                <th style="border:2px solid orange;">Return Date</th>
-                <th style="border:2px solid orange;">Member</th>
-                <th style="border:2px solid orange;">Status</th>
-            </tr>
 
-            {% for loan in loans %}
-            <tr>
-                <td style="border:2px solid orange;">{{ forloop.counter }}</td>
-                <td style="border:2px solid orange;">
-                    <a href="{{ loan.book.get_absolute_url }}">{{ loan.book.title }}</a>
-                </td>
-                    <td style="border:2px solid orange;">{{ loan.borrow_date }}</td>
-                <td style="border:2px solid orange;">{{ loan.due_date }}</td>
-                <td style="border:2px solid orange;">{{ loan.return_date }}</td>
-                <td style="border:2px solid orange;"><a href="{{ loan.user.get_absolute_url }}">{{ loan.user }}</a></td>
-                <td style="border:2px solid orange;">{{ loan.status }}</td>
-            </tr>
-            {% endfor %}
-        </table>
-        <hr>
-        <table style="width:50%; border-collapse: collapse;">
-        <tr>
-            <th style="border:2px solid orange;">Row</th>
-            <th style="border:2px solid orange;">Book Name</th>
-            <th style="border:2px solid orange;">Text</th>
-        </tr>
+{% block body %}
 
-        {% for comment in comments %}
-        <tr>
-            <td style="border:2px solid orange;">{{ forloop.counter }}</td>
-            <td style="border:2px solid orange;">
-                <a href="{{ loan.book.get_absolute_url }}">{{ comment.book.title }}</a>
-            </td>
-            <td style="border:2px solid orange;">{{ comment.body | truncatewords:4 }}</td>
-        </tr>
-        {% endfor %}
-        </table>
-        <br>
-        <a href="{% url 'library:password_change' %}">Change Password</a>
-        <br>
-        <br>
-        <form action="{% url 'library:logout' %}" method="post">
-        {% csrf_token %}
-        <button type="submit">Logout</button>
-    {% endblock %}
+<section class="librarian-page">
+
+
+    <!-- =====================================================
+         HEADER
+         ===================================================== -->
+
+    <header class="librarian-header">
+
+        <div class="librarian-header-content">
+
+            <span class="librarian-eyebrow">
+                LIBRARY MANAGEMENT
+            </span>
+
+            <h1>
+                Librarian
+                <span>Profile.</span>
+            </h1>
+
+            <p>
+                Manage the library collection, monitor active loans,
+                and review reader activity.
+            </p>
+
+        </div>
+
+
+        <a
+            href="{% url 'library:add_book' %}"
+            class="librarian-add-book"
+        >
+
+            <span class="add-book-icon">
+                +
+            </span>
+
+            <span>
+                Add new book
+            </span>
+
+            <span class="add-book-arrow">
+                →
+            </span>
+
+        </a>
+
+    </header>
+
+
+    <!-- =====================================================
+         LOANS
+         ===================================================== -->
+
+    <section class="librarian-section">
+
+        <div class="librarian-section-heading">
+
+            <div>
+
+                <span>
+                    LOAN ACTIVITY
+                </span>
+
+                <h2>
+                    Borrowing history
+                </h2>
+
+            </div>
+
+            <span class="librarian-section-number">
+                01
+            </span>
+
+        </div>
+
+
+        {% if loans %}
+
+            <div class="librarian-table">
+
+                <!-- HEADER -->
+
+                <div class="librarian-row librarian-row-header">
+
+                    <span>#</span>
+
+                    <span>BOOK</span>
+
+                    <span>MEMBER</span>
+
+                    <span>BORROWED</span>
+
+                    <span>DUE</span>
+
+                    <span>RETURNED</span>
+
+                    <span>STATUS</span>
+
+                </div>
+
+
+                <!-- LOANS -->
+
+                {% for loan in loans %}
+
+                    <article class="librarian-row">
+
+                        <span class="librarian-row-number">
+                            {{ forloop.counter|stringformat:"02d" }}
+                        </span>
+
+
+                        <div class="librarian-book-cell">
+
+                            <span class="librarian-mobile-label">
+                                BOOK
+                            </span>
+
+                            <a href="{{ loan.book.get_absolute_url }}">
+                                {{ loan.book.title }}
+                            </a>
+
+                        </div>
+
+
+                        <div class="librarian-member-cell">
+
+                            <span class="librarian-mobile-label">
+                                MEMBER
+                            </span>
+
+                            <a href="{{ loan.user.get_absolute_url }}">
+                                {{ loan.user }}
+                            </a>
+
+                        </div>
+
+
+                        <div class="librarian-date-cell">
+
+                            <span class="librarian-mobile-label">
+                                BORROWED
+                            </span>
+
+                            {{ loan.borrow_date }}
+
+                        </div>
+
+
+                        <div class="librarian-date-cell">
+
+                            <span class="librarian-mobile-label">
+                                DUE
+                            </span>
+
+                            {{ loan.due_date }}
+
+                        </div>
+
+
+                        <div class="librarian-date-cell">
+
+                            <span class="librarian-mobile-label">
+                                RETURNED
+                            </span>
+
+                            {{ loan.return_date|default:"—" }}
+
+                        </div>
+
+
+                        <div class="librarian-status-cell">
+
+                            <span class="librarian-mobile-label">
+                                STATUS
+                            </span>
+
+                            <span class="librarian-status">
+                                {{ loan.status }}
+                            </span>
+
+                        </div>
+
+                    </article>
+
+                {% endfor %}
+
+            </div>
+
+        {% else %}
+
+            <div class="librarian-empty">
+
+                <span>
+                    LOAN ACTIVITY
+                </span>
+
+                <h3>
+                    No loan records
+                </h3>
+
+                <p>
+                    There are currently no borrowing records to display.
+                </p>
+
+            </div>
+
+        {% endif %}
+
+    </section>
+
+
+    <!-- =====================================================
+         COMMENTS
+         ===================================================== -->
+
+    <section class="librarian-section librarian-comments-section">
+
+        <div class="librarian-section-heading">
+
+            <div>
+
+                <span>
+                    READER ACTIVITY
+                </span>
+
+                <h2>
+                    Recent comments
+                </h2>
+
+            </div>
+
+            <span class="librarian-section-number">
+                02
+            </span>
+
+        </div>
+
+
+        {% if comments %}
+
+            <div class="librarian-comments-list">
+
+                {% for comment in comments %}
+
+                    <article class="librarian-comment-row">
+
+                        <span class="librarian-comment-number">
+                            {{ forloop.counter|stringformat:"02d" }}
+                        </span>
+
+
+                        <div class="librarian-comment-book">
+
+                            <span>
+                                BOOK
+                            </span>
+
+                            <a href="{{ comment.book.get_absolute_url }}">
+                                {{ comment.book.title }}
+                            </a>
+
+                        </div>
+
+
+                        <div class="librarian-comment-body">
+
+                            <span>
+                                COMMENT
+                            </span>
+
+                            <p>
+                                {{ comment.body|truncatewords:25 }}
+                            </p>
+
+                        </div>
+
+                    </article>
+
+                {% endfor %}
+
+            </div>
+
+        {% else %}
+
+            <div class="librarian-empty">
+
+                <span>
+                    READER ACTIVITY
+                </span>
+
+                <h3>
+                    No comments yet
+                </h3>
+
+                <p>
+                    There are currently no reader comments to display.
+                </p>
+
+            </div>
+
+        {% endif %}
+
+    </section>
+
+
+    <!-- =====================================================
+         ACCOUNT
+         ===================================================== -->
+
+    <section class="librarian-account">
+
+        <div>
+
+            <span class="librarian-account-label">
+                ACCOUNT
+            </span>
+
+            <h2>
+                Manage your account
+            </h2>
+
+        </div>
+
+
+        <div class="librarian-account-actions">
+
+            <a
+                href="{% url 'library:password_change' %}"
+                class="librarian-password-link"
+            >
+                Change password
+                <span>→</span>
+            </a>
+
+
+            <form
+                action="{% url 'library:logout' %}"
+                method="post"
+            >
+
+                {% csrf_token %}
+
+                <button
+                    type="submit"
+                    class="librarian-logout"
+                >
+                    Logout
+                </button>
+
+            </form>
+
+        </div>
+
+    </section>
+
+</section>
+
+{% endblock %}
+

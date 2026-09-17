@@ -1,14 +1,258 @@
 {% extends 'parent/base.html' %}
-    {% block title %}Publisher-List{% endblock %}
-    {% block body %}
-        <h1>List Of Publishers in Horizon Library : </h1>
-        {% for publisher in publishers %}
-            {% if publisher.photo %}
-                <img src="{{ publisher.photo.url }}" width="250" height="250" alt="Publisher Photo">
-            {% endif %}
-            <h3><a href ="{% url 'library:publisher_detail' publisher.id %}" >Name : {{ publisher.name }}</a></h3>
-            <h3>Address : {{ publisher.address | truncatewords:4}}</h3>
-            <hr>
-        {% endfor %}
-    {% include "partials/pagination.html" with page=publisher %}
-    {% endblock %}
+{% load static %}
+
+{% block title %}Publishers{% endblock %}
+
+{% block body %}
+
+<section class="publishers-page">
+
+    <!-- =====================================================
+         HERO
+         ===================================================== -->
+
+    <header class="publishers-hero">
+
+        <div class="publishers-hero-background">
+
+            <img
+                src="{% static 'library/images/books.jpg' %}"
+                alt="Horizon Library"
+            >
+
+        </div>
+
+
+        <div class="publishers-hero-overlay"></div>
+
+
+        <div class="publishers-hero-content">
+
+            <span class="publishers-eyebrow">
+                THE NAMES BEHIND THE COLLECTION
+            </span>
+
+            <h1>
+                Discover the
+                <span>publishers.</span>
+            </h1>
+
+            <p>
+                Explore the publishing houses that bring
+                the books of the Horizon Library collection to life.
+            </p>
+
+        </div>
+
+
+        <div class="publishers-hero-mark">
+
+            <span>H</span>
+
+            <small>
+                HORIZON<br>
+                LIBRARY
+            </small>
+
+        </div>
+
+    </header>
+
+
+    <!-- =====================================================
+         PUBLISHERS COLLECTION
+         ===================================================== -->
+
+    <section class="publishers-collection">
+
+        <div class="publishers-section-heading">
+
+            <div>
+
+                <span class="publishers-section-label">
+                    THE PUBLISHERS
+                </span>
+
+                <h2>
+                    Publishing Houses
+                </h2>
+
+            </div>
+
+
+            <div class="publishers-heading-line"></div>
+
+
+            <span class="publishers-count">
+                PAGE {{ publishers.number }}
+            </span>
+
+        </div>
+
+
+        <!-- =================================================
+             PUBLISHER GRID
+             ================================================= -->
+
+        <div class="publishers-grid" id="publisher-list">
+
+            {% for publisher in publishers %}
+
+                <article class="publisher-card">
+
+
+                    <!-- IMAGE -->
+
+                    <a
+                        href="{% url 'library:publisher_detail' publisher.id %}"
+                        class="publisher-card-image"
+                    >
+
+                        {% if publisher.photo %}
+
+                            <img
+                                src="{{ publisher.photo.url }}"
+                                alt="{{ publisher.name }}"
+                                loading="lazy"
+                            >
+
+                        {% else %}
+
+                            <div class="publisher-no-photo">
+
+                                <span>
+                                    {{ publisher.name|first|upper }}
+                                </span>
+
+                            </div>
+
+                        {% endif %}
+
+
+                        <div class="publisher-image-overlay"></div>
+
+
+                        <span class="publisher-view">
+
+                            View publisher
+
+                            <span>→</span>
+
+                        </span>
+
+                    </a>
+
+
+                    <!-- CONTENT -->
+
+                    <div class="publisher-card-content">
+
+
+                        <span class="publisher-card-number">
+                            {{ forloop.counter|stringformat:"02d" }}
+                        </span>
+
+
+                        <div class="publisher-card-rule"></div>
+
+
+                        <h3>
+
+                            <a
+                                href="{% url 'library:publisher_detail' publisher.id %}"
+                            >
+                                {{ publisher.name }}
+                            </a>
+
+                        </h3>
+
+
+                        {% if publisher.address %}
+
+                            <div class="publisher-address">
+
+                                <span class="publisher-address-label">
+                                    ADDRESS
+                                </span>
+
+                                <p>
+                                    {{ publisher.address|truncatewords:14 }}
+                                </p>
+
+                            </div>
+
+                        {% else %}
+
+                            <div class="publisher-address publisher-no-address">
+
+                                <span class="publisher-address-label">
+                                    ADDRESS
+                                </span>
+
+                                <p>
+                                    Address not available.
+                                </p>
+
+                            </div>
+
+                        {% endif %}
+
+
+                        <a
+                            href="{% url 'library:publisher_detail' publisher.id %}"
+                            class="publisher-card-link"
+                        >
+
+                            Explore publisher
+
+                            <span>↗</span>
+
+                        </a>
+
+                    </div>
+
+                </article>
+
+
+            {% empty %}
+
+                <div class="publishers-empty">
+
+                    <div class="publishers-empty-symbol">
+                        ∅
+                    </div>
+
+                    <span>
+                        THE COLLECTION
+                    </span>
+
+                    <h2>
+                        No publishers found.
+                    </h2>
+
+                    <p>
+                        There are currently no publishers in the library.
+                    </p>
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+
+        <!-- =================================================
+             PAGINATION
+             ================================================= -->
+
+        <div class="publishers-pagination">
+
+            {% include "partials/pagination.html" with page=publishers %}
+
+        </div>
+
+    </section>
+
+</section>
+
+{% endblock %}

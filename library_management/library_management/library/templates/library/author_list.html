@@ -1,41 +1,340 @@
 {% extends 'parent/base.html' %}
-    {% block title %}Author-List{% endblock %}
-    {% block body %}
-    <h1>List Of Authors in Horizon Library : </h1>
-    <div class="author">
-        {% for author in authors %}
-            {% if author.photo%}
-                <img src="{{ autor.photo.url }}" width="250" height="250" alt="Author Photo">
-            {% endif %}
-            <h3><a href ="{% url 'library:author_detail' author.id %}" >Name : {{ author.first_name }} {{ author.last_name }}</a></h3>
-            <h3>Bio : {{ author.biography | truncatewords:4}}</h3>
-            <hr>
-        {% endfor %}
-    </div>
-    <button id="load-more">Load More</button>
+{% load static %}
+
+{% block title %}Authors{% endblock %}
+
+{% block body %}
+
+<section class="authors-page">
+
+    <!-- =========================
+         HERO
+    ========================== -->
+
+    <header class="authors-hero">
+
+        <div class="authors-hero-background">
+            <img
+                src="{% static 'library/images/books.jpg' %}"
+                alt="Horizon Library"
+            >
+        </div>
+
+        <div class="authors-hero-overlay"></div>
+
+        <div class="authors-hero-content">
+
+            <span class="authors-eyebrow">
+                THE MINDS BEHIND THE STORIES
+            </span>
+
+            <h1>
+                Meet the
+                <span>authors.</span>
+            </h1>
+
+            <p>
+                Explore the writers whose ideas, stories and knowledge
+                shape the Horizon Library collection.
+            </p>
+
+        </div>
+
+        <div class="authors-hero-mark">
+            <span>H</span>
+
+            <small>
+                HORIZON<br>
+                LIBRARY
+            </small>
+        </div>
+
+    </header>
+
+
+    <!-- =========================
+         AUTHORS COLLECTION
+    ========================== -->
+
+    <section class="authors-collection">
+
+        <div class="authors-section-heading">
+
+            <div>
+
+                <span class="authors-section-label">
+                    THE AUTHORS
+                </span>
+
+                <h2>
+                    Writers &amp; Thinkers
+                </h2>
+
+            </div>
+
+            <div class="authors-heading-line"></div>
+
+            <span class="authors-count">
+                PAGE
+            </span>
+
+        </div>
+
+
+        <!-- =========================
+             AUTHOR GRID
+        ========================== -->
+
+        <div class="authors-grid" id="author-list">
+
+            {% for author in authors %}
+
+                <article class="author-card">
+
+                    <a
+                        href="{% url 'library:author_detail' author.id %}"
+                        class="author-card-image"
+                    >
+
+                        {% if author.photo %}
+
+                            <img
+                                src="{{ author.photo.url }}"
+                                alt="{{ author.first_name }} {{ author.last_name }}"
+                                loading="lazy"
+                            >
+
+                        {% else %}
+
+                            <div class="author-no-photo">
+
+                                <span>
+                                    {{ author.first_name|first|upper }}{{ author.last_name|first|upper }}
+                                </span>
+
+                            </div>
+
+                        {% endif %}
+
+                        <div class="author-image-overlay"></div>
+
+                        <span class="author-view">
+                            View profile
+                            <span>→</span>
+                        </span>
+
+                    </a>
+
+
+                    <div class="author-card-content">
+
+                        <span class="author-card-number">
+                            {{ forloop.counter|stringformat:"02d" }}
+                        </span>
+
+                        <div class="author-card-rule"></div>
+
+                        <h3>
+
+                            <a href="{% url 'library:author_detail' author.id %}">
+
+                                {{ author.first_name }}
+                                {{ author.last_name }}
+
+                            </a>
+
+                        </h3>
+
+                        {% if author.biography %}
+
+                            <p>
+                                {{ author.biography|truncatewords:22 }}
+                            </p>
+
+                        {% else %}
+
+                            <p class="author-no-bio">
+                                Biography not available.
+                            </p>
+
+                        {% endif %}
+
+                        <a
+                            href="{% url 'library:author_detail' author.id %}"
+                            class="author-card-link"
+                        >
+                            Explore author
+                            <span>↗️</span>
+                        </a>
+
+                    </div>
+
+                </article>
+
+            {% empty %}
+
+                <div class="authors-empty">
+
+                    <div class="authors-empty-symbol">
+                        ∅
+                    </div>
+
+                    <span>THE COLLECTION</span>
+
+                    <h2>
+                        No authors found.
+                    </h2>
+
+                    <p>
+                        There are currently no authors in the library.
+                    </p>
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+
+        <!-- =========================
+             LOAD MORE
+        ========================== -->
+
+        <div class="authors-load-more-wrapper">
+
+            <div class="authors-load-more-line"></div>
+
+            <button
+                type="button"
+                id="load-more"
+                class="authors-load-more"
+            >
+
+                <span class="load-more-icon">
+                    ↓
+                </span>
+
+                <span>
+                    Load more authors
+                </span>
+
+            </button>
+
+            <div class="authors-load-more-line"></div>
+
+        </div>
+
+    </section>
+
+</section>
+
+
+<!-- =========================
+     JQUERY
+========================== -->
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
-<script>
-    $(document).ready(function(){
-        var page = 2;
-        $('#load-more').click(function(){
-        $.ajax({
-            type: 'GET',
-            url: "{% url 'library:author_list' %}" + "?page=" + page ,
-            data: {
-                "page" : page,
-                "ajax" : true,
-            },
-            dataType : 'html',
 
-            success: function(data){
-                $(".author").append(data)
-                page += 1
+
+<script>
+
+$(document).ready(function () {
+
+    var page = 2;
+
+    var button = $('#load-more');
+
+
+    button.click(function () {
+
+        if (button.hasClass('loading')) {
+            return;
+        }
+
+
+        button.addClass('loading');
+
+        button.find('span:last-child').text('Loading...');
+
+
+        $.ajax({
+
+            type: 'GET',
+
+            url: "{% url 'library:author_list' %}" + "?page=" + page,
+
+            data: {
+                "page": page,
+                "ajax": true
+            },
+
+            dataType: 'html',
+
+
+            success: function (data) {
+
+                var content = $.trim(data);
+
+
+                /*
+                  If Django returns an empty page,
+                  there are no more authors.
+                 */
+
+                if (!content) {
+
+                    button
+                        .prop('disabled', true)
+                        .addClass('finished');
+
+                    button.find('span:last-child')
+                        .text('All authors loaded');
+
+                    return;
+                }
+
+
+                /*
+                  Append the next authors.
+                 */
+
+                $("#author-list").append(content);
+
+                page += 1;
+
+
+                button.removeClass('loading');
+
+                button.find('span:last-child')
+                    .text('Load more authors');
+
+
+                /*
+                  Small reveal animation
+                 */
+
+                $("#author-list .author-card")
+                    .slice(-3)
+                    .addClass('author-card-reveal');
+
+            },
+
+
+            error: function () {
+
+                button.removeClass('loading');
+
+                button.find('span:last-child')
+                    .text('Try again');
+
             }
-            
+
         });
+
     });
+
 });
+
 </script>
 
-    {% endblock %}
+{% endblock %}

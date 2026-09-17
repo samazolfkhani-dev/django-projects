@@ -1,22 +1,169 @@
 {% extends 'parent/base.html' %}
-{% block title %}Add New Book{% endblock %}
-{% block body %}
-    <form method="post" enctype="multipart/form-data">
-        {% csrf_token %}
-        {{ form.as_p }}
-        <br>
-        <input type="submit" value="Submit">
-    </form>
 
-    {% if form.errors %}
-        Correct The Errors!
-        <br>
-        {% for field in form %}
-            {% if field.error %}
-                {% for error in field.errors %}
-                    {{ field.label }} : {{ error }}
-                {% endfor %}
+{% block title %}Add New Book{% endblock %}
+
+{% block body %}
+
+<section class="book-form-page">
+
+
+    <!-- =====================================================
+         HEADER
+         ===================================================== -->
+
+    <header class="book-form-header">
+
+        <span class="book-form-eyebrow">
+            LIBRARY MANAGEMENT
+        </span>
+
+        <h1>
+            Add a new
+            <span>book.</span>
+        </h1>
+
+        <p>
+            Add a new title to the Horizon Library collection
+            and provide the information needed for its catalog.
+        </p>
+
+    </header>
+
+
+    <!-- =====================================================
+         FORM SECTION
+         ===================================================== -->
+
+    <section class="book-form-section">
+
+        <div class="book-form-heading">
+
+            <div>
+
+                <span>
+                    BOOK INFORMATION
+                </span>
+
+                <h2>
+                    Create book record
+                </h2>
+
+            </div>
+
+            <span class="book-form-number">
+                01
+            </span>
+
+        </div>
+
+
+        <form
+            method="post"
+            enctype="multipart/form-data"
+            class="book-form"
+        >
+
+            {% csrf_token %}
+
+
+            <!-- =================================================
+                 NON-FIELD ERRORS
+                 ================================================= -->
+
+            {% if form.non_field_errors %}
+
+                <div class="book-form-errors">
+
+                    {% for error in form.non_field_errors %}
+
+                        <p>
+                            {{ error }}
+                        </p>
+
+                    {% endfor %}
+
+                </div>
+
             {% endif %}
-        {% endfor %}
-    {% endif %}
+
+
+            <!-- =================================================
+                 FIELDS
+                 ================================================= -->
+
+            {% for field in form %}
+
+                <div
+                    class="book-form-field
+                    {% if field.errors %}has-error{% endif %}"
+                >
+
+                    <label for="{{ field.id_for_label }}">
+                        {{ field.label }}
+                    </label>
+
+
+                    {% if field.help_text %}
+
+                        <span class="book-form-help">
+                            {{ field.help_text }}
+                        </span>
+
+                    {% endif %}
+
+
+                    {{ field }}
+
+
+                    {% if field.errors %}
+
+                        <div class="book-field-errors">
+
+                            {% for error in field.errors %}
+
+                                <p>
+                                    {{ error }}
+                                </p>
+
+                            {% endfor %}
+
+                        </div>
+
+                    {% endif %}
+
+                </div>
+
+            {% endfor %}
+
+
+            <!-- =================================================
+                 SUBMIT
+                 ================================================= -->
+
+            <div class="book-form-actions">
+
+                <button
+                    type="submit"
+                    class="book-form-submit"
+                >
+
+                    <span>
+                        Add book to library
+                    </span>
+
+                    <span>
+                        →
+                    </span>
+
+                </button>
+
+            </div>
+
+        </form>
+
+    </section>
+
+</section>
+
 {% endblock %}
+

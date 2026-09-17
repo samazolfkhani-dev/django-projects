@@ -1,64 +1,368 @@
-
 {% extends 'parent/base.html' %}
+{% load static %}
 
 {% block title %}Search{% endblock %}
 
 {% block body %}
 
+<section class="search-page">
+
+
+    <!-- =====================================================
+         SEARCH HEADER
+         ===================================================== -->
+
+    <header class="search-header">
+
+        {% if query %}
+
+            <span class="search-eyebrow">
+                HORIZON LIBRARY · SEARCH
+            </span>
+
+            <h1>
+                Results for
+                <span>"{{ query }}"</span>
+            </h1>
+
+            <p>
+                Explore matching books, authors and publishers
+                from the Horizon Library collection.
+            </p>
+
+        {% else %}
+
+            <span class="search-eyebrow">
+                HORIZON LIBRARY · SEARCH
+            </span>
+
+            <h1>
+                Search the
+                <span>collection.</span>
+            </h1>
+
+            <p>
+                Enter a title, author or publisher to explore the library.
+            </p>
+
+        {% endif %}
+
+    </header>
+
+
     {% if query %}
 
-        <h2>Results For "{{ query }}"</h2>
-        <hr>
-        <!-- ================= AUTHORS ================= -->
-        <h3>Authors ({{ authors.count }})</h3>
-        {% for author in authors %}
-            <h4>
-                <a href="{% url 'library:author_detail' author.id %}">
-                    {{ author.first_name }} {{ author.last_name }}
-                </a>
-            </h4>
-            <p>
-                {{ author.biography|truncatewords:5 }}
-            </p>
-            <hr>
-        {% empty %}
-            <p>No authors found!</p>
-        {% endfor %}
-        <!-- ================= PUBLISHERS ================= -->
-        <h3>Publishers ({{ publishers.count }})</h3>
-        {% for publisher in publishers %}
-            <h4>
-                {{ publisher.name }}
-            </h4>
-            <p>
-                {{ publisher.address|truncatewords:5 }}
-            </p>
-            <hr>
-        {% empty %}
-            <p>No publishers found!</p>
-        {% endfor %}
-        <!-- ================= BOOKS ================= -->
-        <h3>Books ({{ books.count }})</h3>
-        {% for book in books %}
-            <h4>
-                <a href="{% url 'library:book_detail' book.id %}">
-                    {{ book.title }}
-                </a>
-            </h4>
-            <p>
-                Author:
-                {{ book.author.first_name }}
-                {{ book.author.last_name }}
-            </p>
-            <p>
-                {{ book.description|truncatewords:5 }}
-            </p>
-            <hr>
-        {% empty %}
-            <p>No books found!</p>
-        {% endfor %}
+
+        <!-- =================================================
+             AUTHORS
+             ================================================= -->
+
+        <section class="search-results-section">
+
+            <div class="search-section-heading">
+
+                <div>
+
+                    <span>
+                        AUTHORS
+                    </span>
+
+                    <h2>
+                        Authors
+                    </h2>
+
+                </div>
+
+                <span class="search-section-count">
+                    {{ authors.count }}
+                </span>
+
+            </div>
+
+
+            {% if authors %}
+
+                <div class="search-results-list">
+
+                    {% for author in authors %}
+
+                        <article class="search-result-row">
+
+                            <span class="search-result-number">
+                                {{ forloop.counter|stringformat:"02d" }}
+                            </span>
+
+
+                            <div class="search-result-main">
+
+                                <span class="search-result-type">
+                                    AUTHOR
+                                </span>
+
+                                <h3>
+
+                                    <a
+                                        href="{% url 'library:author_detail' author.id %}"
+                                    >
+                                        {{ author.first_name }}
+                                        {{ author.last_name }}
+                                    </a>
+
+                                </h3>
+
+                                {% if author.biography %}
+
+                                    <p>
+                                        {{ author.biography|truncatewords:18 }}
+                                    </p>
+
+                                {% endif %}
+
+                            </div>
+
+
+                            <a
+                                href="{% url 'library:author_detail' author.id %}"
+                                class="search-result-link"
+                            >
+                                View
+                                <span>→</span>
+                            </a>
+
+                        </article>
+
+                    {% endfor %}
+
+                </div>
+
+            {% else %}
+
+                <div class="search-empty">
+                    No authors found for this search.
+                </div>
+
+            {% endif %}
+
+        </section>
+
+
+        <!-- =================================================
+             PUBLISHERS
+             ================================================= -->
+
+        <section class="search-results-section">
+
+            <div class="search-section-heading">
+
+                <div>
+
+                    <span>
+                        PUBLISHERS
+                    </span>
+
+                    <h2>
+                        Publishers
+                    </h2>
+
+                </div>
+
+                <span class="search-section-count">
+                    {{ publishers.count }}
+                </span>
+
+            </div>
+
+
+            {% if publishers %}
+
+                <div class="search-results-list">
+
+                    {% for publisher in publishers %}
+
+                        <article class="search-result-row">
+
+                            <span class="search-result-number">
+                                {{ forloop.counter|stringformat:"02d" }}
+                            </span>
+
+
+                            <div class="search-result-main">
+
+                                <span class="search-result-type">
+                                    PUBLISHER
+                                </span>
+
+                                <h3>
+                                    {{ publisher.name }}
+                                </h3>
+
+                                {% if publisher.address %}
+
+                                    <p>
+                                        {{ publisher.address|truncatewords:18 }}
+                                    </p>
+
+                                {% endif %}
+
+                            </div>
+
+                        </article>
+
+                    {% endfor %}
+
+                </div>
+
+            {% else %}
+
+                <div class="search-empty">
+                    No publishers found for this search.
+                </div>
+
+            {% endif %}
+
+        </section>
+
+
+        <!-- =================================================
+             BOOKS
+             ================================================= -->
+
+        <section class="search-results-section search-books-section">
+
+            <div class="search-section-heading">
+
+                <div>
+
+                    <span>
+                        BOOKS
+                    </span>
+
+                    <h2>
+                        Books
+                    </h2>
+
+                </div>
+
+                <span class="search-section-count">
+                    {{ books.count }}
+                </span>
+
+            </div>
+
+
+            {% if books %}
+
+                <div class="search-results-list">
+
+                    {% for book in books %}
+
+                        <article class="search-result-row">
+
+                            <span class="search-result-number">
+                                {{ forloop.counter|stringformat:"02d" }}
+                            </span>
+
+
+                            <div class="search-result-main">
+
+                                <span class="search-result-type">
+                                    BOOK
+                                </span>
+
+                                <h3>
+
+                                    <a href="{{ book.get_absolute_url }}">
+                                        {{ book.title }}
+                                    </a>
+
+                                </h3>
+
+
+                                <div class="search-book-author">
+
+                                    <span>
+                                        BY
+                                    </span>
+
+                                    <a
+                                        href="{% url 'library:author_detail' book.author.id %}"
+                                    >
+                                        {{ book.author.first_name }}
+                                        {{ book.author.last_name }}
+                                    </a>
+
+                                </div>
+
+
+                                {% if book.description %}
+
+                                    <p>
+                                        {{ book.description|truncatewords:18 }}
+                                    </p>
+
+                                {% endif %}
+
+                            </div>
+
+
+                            <a
+                                href="{{ book.get_absolute_url }}"
+                                class="search-result-link"
+                            >
+                                View
+                                <span>→</span>
+                            </a>
+
+                        </article>
+
+                    {% endfor %}
+
+                </div>
+
+            {% else %}
+
+                <div class="search-empty">
+                    No books found for this search.
+                </div>
+
+            {% endif %}
+
+        </section>
+
+
     {% else %}
-        <p>Enter something to search.</p>
+
+
+        <!-- =================================================
+             NO QUERY
+             ================================================= -->
+
+        <section class="search-no-query">
+
+            <div class="search-no-query-mark">
+                ?
+            </div>
+
+            <span>
+                SEARCH
+            </span>
+
+            <h2>
+                Nothing to search yet.
+            </h2>
+
+            <p>
+                Enter a search term to find books, authors or publishers.
+            </p>
+
+        </section>
+
+
     {% endif %}
+
+</section>
+
 {% endblock %}
+
+
 

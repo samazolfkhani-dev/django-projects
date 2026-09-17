@@ -29,7 +29,7 @@ def book_list(request , tag_slug = None):
         tag = get_object_or_404(Tag , slug = tag_slug)
         books = books.filter(tags__in = [tag])
     page = request.GET.get('page')
-    paginator = Paginator(books , 3)
+    paginator = Paginator(books , 9)
     try :
         books = paginator.page(page)
     except PageNotAnInteger :
@@ -194,10 +194,40 @@ def add_book(request):
                         book=book
                     )
             messages.success(request , "The Book Has Been Successfully Added!")
-            return redirect('library:index')
+            return redirect('library:book_list')
     else:
         form = CreateBookForm()
     return render(request,'forms/add_book.html',{'form': form})
+
+@login_required
+def add_author(request):
+    if request.user.role != User.Role.LIBRARIAN:
+        raise PermissionDenied
+    
+    if request.method == 'POST':
+        form = CreateAuthorForm(request.POST, request.FILES)
+        if form.is_valid():
+            form.save()
+            messages.success(request , "The Author Has Been Successfully Added!")
+            return redirect('library:author_list')
+    else:
+        form = CreateAuthorForm()
+    return render(request,'forms/add_author.html',{'form': form})
+
+@login_required
+def add_publisher(request):
+    if request.user.role != User.Role.LIBRARIAN:
+        raise PermissionDenied
+    
+    if request.method == 'POST':
+        form = CreatePublisherForm(request.POST, request.FILES)
+        if form.is_valid():
+            form.save()
+            messages.success(request , "The Publisher Has Been Successfully Added!")
+            return redirect('library:publisher_list')
+    else:
+        form = CreatePublisherForm()
+    return render(request,'forms/add_publisher.html',{'form': form})
 
 
 def author_list(request):
@@ -222,7 +252,7 @@ def author_detail(request , id):
 
 def publisher_list(request):
     publishers = Publisher.objects.all()
-    paginator = Paginator(publishers , 3)
+    paginator = Paginator(publishers , 9)
     page_number = request.GET.get('page' , 1)
     publishers = paginator.page(page_number)
     return render(request , 'library/publisher_list.html' , {'publishers' : publishers})

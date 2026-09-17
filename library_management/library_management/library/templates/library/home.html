@@ -1,7 +1,366 @@
 {% extends 'parent/base.html' %}
-    {% block title %}Home-Page{% endblock %}
-    {% block body %}
-        <p><a href="{% url 'library:login' %}">Login</a></p>
-        <h1>Welcome To Horizon Library</h1>
+{% load static %}
 
-    {% endblock %}
+{% block title %}Home{% endblock %}
+
+{% block body %}
+
+<!-- =========================================================
+     HERO
+========================================================= -->
+
+<section class="home-hero">
+
+    <div class="hero-content">
+
+        <div class="hero-eyebrow">
+            <span class="eyebrow-line"></span>
+            <span>THE HORIZON COLLECTION</span>
+        </div>
+
+        <h1>
+            Where great
+            <span>stories</span> remain.
+        </h1>
+
+        <p class="hero-description">
+            Explore a carefully curated collection of books,
+            authors and ideas. Discover something worth remembering.
+        </p>
+
+        <div class="hero-actions">
+            <a href="{% url 'library:book_list' %}" class="button button-primary">
+                Explore the collection
+                <span>↗️</span>
+            </a>
+
+            <a href="{% url 'library:search' %}" class="button button-secondary">
+                Search library
+            </a>
+        </div>
+
+    </div>
+
+
+    <!-- HERO IMAGE -->
+    <div class="hero-visual">
+
+        <div class="hero-image-wrapper">
+
+            <img
+                src="{% static 'library/images/hero-library.jpg' %}"
+                alt="Elegant library interior"
+                class="hero-library-image"
+            >
+
+            <div class="hero-image-overlay"></div>
+
+        </div>
+
+        <div class="hero-glow"></div>
+
+
+    </div>
+
+</section>
+
+
+
+<!-- =========================================================
+     INTRODUCTION
+========================================================= -->
+
+<section class="home-introduction">
+
+    <div class="home-intro-image">
+
+        <img
+            src="{% static 'library/images/reading_desk.png' %}"
+            alt="Books and reading desk"
+        >
+
+    </div>
+
+
+    <div class="home-intro-content">
+
+        <div class="section-eyebrow">
+            01 &nbsp; THE COLLECTION
+        </div>
+
+        <h2>
+            A library built for
+            <span>curious minds.</span>
+        </h2>
+
+        <p>
+            From timeless classics to contemporary works,
+            Horizon brings your reading world together in one
+            carefully organized space.
+        </p>
+
+        <a
+            href="{% url 'library:book_list' %}"
+            class="text-link"
+        >
+            Explore the collection
+            <span>→</span>
+        </a>
+
+    </div>
+
+</section>
+
+
+
+<!-- =========================================================
+     DISCOVERY
+========================================================= -->
+
+<section class="home-discovery">
+
+    <div class="discovery-heading">
+
+        <div>
+            <div class="section-eyebrow">
+                EXPLORE
+            </div>
+
+            <h2>
+                Begin your
+                <span>discovery.</span>
+            </h2>
+        </div>
+
+        <a
+            href="{% url
+
+'library:book_list' %}"
+            class="discovery-view-link"
+        >
+            View all books
+            <span>→</span>
+        </a>
+
+    </div>
+
+
+    <div class="discovery-grid">
+
+
+        <!-- BOOKS -->
+
+        <a
+            href="{% url 'library:book_list' %}"
+            class="discovery-card discovery-books"
+        >
+
+            <img
+                src="{% static 'library/images/books.jpg' %}"
+                alt="Collection of books"
+            >
+
+            <div class="discovery-card-overlay"></div>
+
+            <div class="discovery-card-content">
+
+                <span class="discovery-number">
+                    01 &nbsp; COLLECTION
+                </span>
+
+                <h3>
+                    Books
+                </h3>
+
+                <p>
+                    Browse the complete library collection
+                    and find your next great read.
+                </p>
+
+                <span class="discovery-arrow">
+                    →
+                </span>
+
+            </div>
+
+        </a>
+
+
+
+        <!-- AUTHORS -->
+
+        <a
+            href="{% url 'library:author_list' %}"
+            class="discovery-card discovery-authors"
+        >
+
+            <img
+                src="{% static 'library/images/authors.png' %}"
+                alt="Writing desk and notebook"
+            >
+
+            <div class="discovery-card-overlay"></div>
+
+            <div class="discovery-card-content">
+
+                <span class="discovery-number">
+                    02 &nbsp; CREATORS
+                </span>
+
+                <h3>
+                    Authors
+                </h3>
+
+                <p>
+                    Meet the minds behind the stories.
+                </p>
+
+                <span class="discovery-arrow">
+                    →
+                </span>
+
+            </div>
+
+        </a>
+
+
+
+        <!-- PUBLISHERS -->
+
+        <a
+            href="{% url 'library:publisher_list' %}"
+            class="discovery-card discovery-publishers"
+        >
+
+            <img
+                src="{% static 'library/images/publisher.jpg' %}"
+                alt="Bookshelves inside a library">
+
+            <div class="discovery-card-overlay"></div>
+
+            <div class="discovery-card-content">
+
+                <span class="discovery-number">
+                    03 &nbsp; PUBLISHING
+                </span>
+
+                <h3>
+                    Publishers
+                </h3>
+
+                <p>
+                    Explore the houses shaping the literary world.
+                </p>
+
+                <span class="discovery-arrow">
+                    →
+                </span>
+
+            </div>
+
+        </a>
+
+    </div>
+
+</section>
+
+
+
+<!-- =========================================================
+     PHILOSOPHY
+========================================================= -->
+
+<section class="home-philosophy">
+
+    <div class="philosophy-background">
+
+        <img
+            src="{% static 'library/images/a.jpg' %}"
+            alt="Grand library interior"
+        >
+
+    </div>
+
+    <div class="philosophy-overlay"></div>
+
+    <div class="philosophy-content">
+
+        <span class="philosophy-mark">
+            “
+        </span>
+
+        <blockquote>
+            A room without books is like a body without a soul.
+        </blockquote>
+
+        <cite>
+            — CICERO
+        </cite>
+
+    </div>
+
+</section>
+
+
+
+<!-- =========================================================
+     FINAL CTA
+========================================================= -->
+
+<section class="home-cta">
+
+    <div class="cta-background">
+
+        <img
+            src="{% static 'library/images/b.jpg' %}"
+            alt="Bookshelves in a quiet library"
+        >
+
+    </div>
+
+    <div class="cta-overlay"></div>
+
+    <div class="cta-content">
+
+<span class="cta-eyebrow">
+            YOUR NEXT STORY AWAITS
+        </span>
+
+        <h2>
+            Open a book.
+            <span>Open a world.</span>
+        </h2>
+
+        <a
+            href="{% url 'library:book_list' %}"
+            class="button button-primary"
+        >
+            Enter the library
+            <span>→</span>
+        </a>
+
+    </div>
+
+</section>
+
+{% endblock %}
+
+
+{% block scripts %}
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const hero = document.querySelector(".home-hero");
+
+    if (!hero) {
+        return;
+    }
+
+    hero.classList.add("is-loaded");
+
+});
+</script>
+
+{% endblock %}
+

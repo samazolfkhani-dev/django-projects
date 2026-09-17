@@ -1,76 +1,389 @@
 {% extends 'parent/base.html' %}
-    {% block title %}Publisher-Detail{% endblock %}
-    {% block body %}
-    <div class="publisher" data-publisher-id="{{ publisher.id}}">
-        <h2>Publisher Info :</h2>
-        {% if publisher.photo %}
-            <img src="{{ publisher.photo.url }}" width="250" height="250">
+{% load static %}
+
+{% block title %}{{ publisher.name }} — Publisher{% endblock %}
+
+{% block body %}
+
+<section class="publisher-detail-page">
+
+    <!-- =========================
+         PUBLISHER HERO
+    ========================== -->
+    <section class="publisher-detail-hero">
+
+        <div class="publisher-detail-hero-inner">
+
+            <!-- Publisher Image -->
+            <div class="publisher-detail-portrait">
+
+                {% if publisher.photo %}
+                    <img
+                        src="{{ publisher.photo.url }}"
+                        alt="{{ publisher.name }}"
+                    >
+                {% else %}
+                    <div class="publisher-detail-no-photo">
+                        <span>
+                            {{ publisher.name|first|upper }}
+                        </span>
+                    </div>
+                {% endif %}
+
+            </div>
+
+
+            <!-- Publisher Introduction -->
+            <div
+                class="publisher-detail-intro publisher"
+                data-publisher-id="{{ publisher.id }}"
+            >
+
+                <span class="publisher-detail-eyebrow">
+                    PUBLISHER PROFILE
+                </span>
+
+                <h1>{{ publisher.name }}</h1>
+
+                <div class="publisher-detail-rule"></div>
+
+                <p class="publisher-detail-address">
+                    {{ publisher.address }}
+                </p>
+
+
+                <!-- Contact Information -->
+                <div class="publisher-detail-contact">
+
+                    {% if publisher.email %}
+                        <a
+                            href="mailto:{{ publisher.email }}"
+                            class="publisher-contact-item"
+                        >
+                            <span class="publisher-contact-icon">
+                                <svg viewBox="0 0 24 24" aria-hidden="true">
+                                    <rect
+                                        x="3"
+                                        y="5"
+                                        width="18"
+                                        height="14"
+                                        rx="2"
+                                    />
+                                    <path d="M3 7l9 6 9-6" />
+                                </svg>
+                            </span>
+
+                            <span>
+                                <small>EMAIL</small>
+                                {{ publisher.email }}
+                            </span>
+                        </a>
+                    {% endif %}
+
+
+                    {% if publisher.phone %}
+                        <a
+                            href="tel:{{ publisher.phone }}"
+                            class="publisher-contact-item"
+                        >
+                            <span class="publisher-contact-icon">
+                                <svg viewBox="0 0 24 24" aria-hidden="true">
+                                    <path
+                                        d="M6.6 3.5l3.1 2.7-1.9 3.1c1.2 2.3 2.7 3.8 5 5l3.1-1.9 2.7 3.1c.6.7.5 1.7-.2 2.3l-1.8 1.5c-.8.7-2 .9-3 .5-3.2-1.2-6-3.2-8.3-5.8-2.3-2.6-3.9-5.6-4.6-8.9-.2-1 .1-2.1.9-2.8l1.7-1.5c.7-.6 1.7-.7 2.3-.1z"
+                                    />
+                                </svg>
+                            </span>
+
+                            <span>
+                                <small>PHONE</small>
+                                {{ publisher.phone }}
+                            </span>
+                        </a>
+                    {% endif %}
+
+
+                    {% if publisher.website %}
+                        <a
+                            href="{{ publisher.website }}"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="publisher-contact-item"
+                        >
+                            <span class="publisher-contact-icon">
+                                <svg viewBox="0 0 24 24" aria-hidden="true">
+                                    <circle cx="12" cy="12" r="9" />
+                                    <path d="M3 12h18" />
+                                    <path d="M12 3c2.2 2.5 3.4 5.5 3.4 9s-1.2 6.5-3.4 9" />
+                                    <path d="M12 3c-2.2 2.5-3.4 5.5-3.4 9s1.2 6.5 3.4 9" />
+                                </svg>
+                            </span>
+
+                            <span>
+                                <small>WEBSITE</small>
+                                Visit website
+                            </span>
+                        </a>
+                    {% endif %}
+
+                </div>
+
+
+                <!-- Like -->
+                <div class="publisher-detail-actions">
+
+                    <button
+                        type="button"
+                        class="publisher-like-button like-button"
+                        aria-label="Like publisher"
+                    >
+
+                        <span class="publisher-like-icon">
+
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <path
+                                    d="M20.8 8.7c0 5.2-8.8 10.2-8.8 10.2S3.2 13.9 3.2 8.7A4.7 4.7 0 0 1 12 6.1a4.7 4.7 0 0 1 8.8 2.6z"
+                                />
+                            </svg>
+
+                        </span>
+
+                        <span class="publisher-like-text">
+                            {% if request.user in publisher.likes.all %}
+                                Unlike
+                            {% else %}
+                                Like publisher
+                            {% endif %}
+                        </span>
+
+                    </button>
+
+                    <span class="publisher-likes-count likes-count">
+                        {{ publisher.likes.count }}
+                    </span>
+
+                    <span class="publisher-likes-label">
+                        {{ publisher.likes.count|pluralize:"person,people" }}
+                        interested
+                    </span>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- =========================
+         PUBLISHED BOOKS
+    ========================== -->
+    <section class="publisher-books-section">
+
+        <div class="publisher-section-heading">
+
+            <div>
+                <span class="publisher-section-number">
+                    01
+                </span>
+
+                <div>
+                    <span class="publisher-section-label">
+                        THE COLLECTION
+                    </span>
+
+                    <h2>Books by this publisher</h2>
+                </div>
+            </div>
+
+            <span class="publisher-book-count">
+                {{ books|length }} BOOK{{ books|length|pluralize }}
+            </span>
+
+        </div>
+
+
+        {% if books %}
+
+            <div class="publisher-books-grid">
+
+                {% for book in books %}
+
+                    <article class="publisher-book-card">
+
+                        <!-- Book Number -->
+                        <div class="publisher-book-number">
+                            {{ forloop.counter|stringformat:"02d" }}
+                        </div>
+
+
+                        <!-- Book Information -->
+                        <div class="publisher-book-main">
+
+                            <div class="publisher-book-top">
+
+                                <span class="publisher-book-category">
+                                    {{ book.category }}
+                                </span>
+
+                            </div>
+
+
+                            <h3>
+                                <a href="{{ book.get_absolute_url }}">
+                                    {{ book.title }}
+                                </a>
+                            </h3>
+
+
+                            <div class="publisher-book-meta">
+
+                                <span>
+                                    <small>AUTHOR</small>
+
+                                    <a
+                                        href="{% url 'library:author_detail' book.author.id %}"
+                                    >
+                                        {{ book.author }}
+                                    </a>
+                                </span>
+
+
+                                <span>
+                                    <small>CATEGORY</small>
+                                    {{ book.category }}
+                                </span>
+
+                            </div>
+
+
+                            <p class="publisher-book-description">
+                                {{ book.description|truncatewords:25 }}
+                            </p>
+
+
+                            <a
+                                href="{{ book.get_absolute_url }}"
+                                class="publisher-book-link"
+                            >
+                                Explore book
+                                <span>→</span>
+                            </a>
+
+                        </div>
+
+                    </article>
+
+                {% endfor %}
+
+            </div>
+
+        {% else %}
+
+            <div class="publisher-books-empty">
+
+                <span class="publisher-empty-mark">
+                    ∅
+                </span>
+
+                <div>
+                    <h3>No books found</h3>
+                    <p>
+                        This publisher currently has no books in the Horizon collection.
+                    </p>
+                </div>
+
+            </div>
+
         {% endif %}
-        <h4>Name : {{ publisher.name }}</h4>
-        <h4>Address : {{ publisher.address }}</h4>
-        <p>Email : {{ publisher.email }}</p>
-        <p>Phone : {{ publisher.phone }}</p>
-        <p>Website : {{ publisher.website }}</p>
-        <button class="like-button">
-            {% if request.user in = publisher.likes.all %}
-                Unlike
-            {% else %}
-                Like
-            {% endif %}
-        </button>
-        <span class="likes-count">
-            {{ publisher.likes.count }}
+
+    </section>
+
+
+    <!-- =========================
+         PUBLISHER FOOTER MARK
+    ========================== -->
+    <section class="publisher-detail-footer-mark">
+
+        <span class="publisher-footer-symbol">
+            H
         </span>
-    </div>
-        <hr>
-        <h3>Book : </h3>
-        <table style="width:50%; border-collapse: collapse;">
-        <tr>
-            <th style="border:2px solid orange;">Row</th>
-            <th style="border:2px solid orange;">Book Title</th>
-            <th style="border:2px solid orange;">Publisher</th>
-            <th style="border:2px solid orange;">Category</th>
-            <th style="border:2px solid orange;">Summary</th>
-        </tr>
 
-        {% for book in books %}
-        <tr>
-            <td style="border:2px solid orange;">{{ forloop.counter }}</td>
-            <td style="border:2px solid orange;">
-                <a href ="{{ book.get_absolute_url }}">{{ book.title }}</a>
-            </td>
-            <td style="border:2px solid orange;"><a href="{% url 'library:author_detail' book.author.id %}">{{ book.author }}</a></td>
-            <td style="border:2px solid orange;">{{ book.category }}</td>
-            <td style="border:2px solid orange;">{{ book.description | truncatewords:3 }} ...</td>
-        {% endfor %}
-    </table>
+        <div>
+            <span>HORIZON LIBRARY</span>
+            <small>
+                A collection of stories worth remembering.
+            </small>
+        </div>
 
+    </section>
+
+</section>
+
+
+<!-- =========================
+     LIKE AJAX
+========================== -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+
 <script>
 $(document).ready(function() {
+
     $('.like-button').click(function() {
+
         var button = $(this);
+
         var publisher = button.closest('.publisher');
+
         var publisher_id = publisher.data('publisher-id');
+
         var likesCount = publisher.find('.likes-count');
+
         var csrf = '{{ csrf_token }}';
+
+
         $.ajax({
+
             type: 'POST',
+
             url: "{% url 'library:publisher_like' %}",
+
             data: {
                 'publisher_id': publisher_id,
                 'csrfmiddlewaretoken': csrf
             },
+
             success: function(data) {
+
                 if (data.liked) {
-                    button.text('Unlike');
+
+                    button.find('.publisher-like-text').text(
+                        'Unlike publisher'
+                    );
+
                 } else {
-                    button.text('Like');
+
+                    button.find('.publisher-like-text').text(
+                        'Like publisher'
+                    );
+
                 }
+
                 likesCount.text(data.likes_count);
+
+            },
+
+            error: function(error) {
+
+                console.log(error);
+
             }
+
         });
+
     });
+
 });
 </script>
+
 {% endblock %}

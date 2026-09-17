@@ -1,135 +1,600 @@
 {% extends 'parent/base.html' %}
-{% block title %}Search{% endblock %}
+
+{% block title %}Library Requests{% endblock %}
+
 {% block body %}
-    <h2>Request For Borrowing: </h2>
-    <table style="width:50%; border-collapse: collapse;">
-        <tr>
-            <th style="border:2px solid orange;">Row</th>
-            <th style="border:2px solid orange;">Username</th>
-            <th style="border:2px solid orange;">Book Name</th>
-            <th style="border:2px solid orange;">Request Date</th>
-            <th style="border:2px solid orange;">Request Type</th>
-            <th style="border:2px solid orange;">Borrow</th>
-        </tr>
 
-        {% for request in borrow_request %}
-        <tr id="request-{{ request.id }}">
-            <td style="border:2px solid orange;">{{ forloop.counter }}</td>
-            <td style="border:2px solid orange;">
-                {{ request.user.username }}
-            </td>
-            <td style="border:2px solid orange;"><a href="{{ request.book.get_absolute_url }}">{{ request.book.title }}</a></td>
-            <td style="border:2px solid orange;">{{ request.request_date}}</td>
-            <td style="border:2px solid orange;">{{ request.request_type}}</td>
-            <td style="border:2px solid orange;">
-                <button class="accept-borrow" data-request-id="{{ request.id }}">
-                    Accept
-                </button>
+<section class="requests-page">
 
-                <button class="reject-borrow" data-request-id="{{ request.id }}">
-                    Reject
-                </button>
-            </td>
-        </tr>
-        {% endfor %}
-    </table>
-    <hr>
-    <h2>Request For Returning: </h2>
-    <table style="width:50%; border-collapse: collapse;">
-        <tr>
-            <th style="border:2px solid orange;">Row</th>
-            <th style="border:2px solid orange;">Username</th>
-            <th style="border:2px solid orange;">Book Name</th>
-            <th style="border:2px solid orange;">Request Date</th>
-            <th style="border:2px solid orange;">Request Type</th>
-            <th style="border:2px solid orange;">Return</th>
-        </tr>
+    <!-- =====================================================
+         PAGE HEADER
+         ===================================================== -->
 
-        {% for request in return_request %}
-        <tr id="request-{{ request.id }}">
-            <td style="border:2px solid orange;">{{ forloop.counter }}</td>
-            <td style="border:2px solid orange;">
-                {{ request.user.username }}</a>
-            </td>
-            <td style="border:2px solid orange;"><a href="{{ request.book.get_absolute_url }}">{{ request.book.title }}</a></td>
-            <td style="border:2px solid orange;">{{ request.request_date}}</td>
-            <td style="border:2px solid orange;">{{ request.request_type}}</td>
-            <td style="border:2px solid orange;">
-                <button class="accept-return" data-request-id="{{ request.id }}">
-                    Accept
-                </button>
-            </td>
-        </tr>
-        {% endfor %}
-    </table>
+    <header class="requests-header">
+
+        <div>
+
+            <span class="requests-eyebrow">
+                LIBRARY MANAGEMENT
+            </span>
+
+            <h1>
+                Requests
+            </h1>
+
+            <p>
+                Review borrowing and returning requests from library members.
+            </p>
+
+        </div>
+
+    </header>
+
+
+    <!-- =====================================================
+         BORROW REQUESTS
+         ===================================================== -->
+
+    <section class="requests-section">
+
+        <div class="requests-section-heading">
+
+            <div>
+
+                <span>
+                    BORROWING
+                </span>
+
+                <h2>
+                    Requests for borrowing
+                </h2>
+
+            </div>
+
+            <span class="requests-section-number">
+                01
+            </span>
+
+        </div>
+
+
+        {% if borrow_request %}
+
+            <div class="requests-list">
+
+                <!-- TABLE HEADER -->
+
+                <div class="request-row request-row-header">
+
+                    <span>
+                        #
+                    </span>
+
+                    <span>
+                        MEMBER
+                    </span>
+
+                    <span>
+                        BOOK
+                    </span>
+
+                    <span>
+                        REQUEST DATE
+                    </span>
+
+                    <span>
+                        TYPE
+                    </span>
+
+                    <span>
+                        ACTION
+                    </span>
+
+                </div>
+
+
+                <!-- REQUESTS -->
+
+                {% for request in borrow_request %}
+
+                    <article
+                        class="request-row"
+                        id="request-{{ request.id }}"
+                    >
+
+                        <span class="request-number">
+                            {{ forloop.counter|stringformat:"02d" }}
+                        </span>
+
+
+                        <div class="request-member">
+
+                            <span class="request-mobile-label">
+                                MEMBER
+                            </span>
+
+                            <strong>
+                                {{ request.user.username }}
+                            </strong>
+
+                        </div>
+
+
+                        <div class="request-book">
+
+                            <span class="request-mobile-label">
+                                BOOK
+                            </span>
+
+                            <a href="{{ request.book.get_absolute_url }}">
+                                {{ request.book.title }}
+                            </a>
+
+                        </div>
+
+
+                        <div class="request-date">
+
+                            <span class="request-mobile-label">
+                                REQUEST DATE
+                            </span>
+
+                            {{ request.request_date }}
+
+                        </div>
+
+
+                        <div class="request-type">
+
+                            <span class="request-mobile-label">
+                                TYPE
+                            </span>
+
+                            <span class="request-type-value">
+                                {{ request.request_type }}
+                            </span>
+
+                        </div>
+
+
+                        <div class="request-actions">
+
+                            <button
+                                type="button"
+                                class="accept-borrow request-accept"
+                                data-request-id="{{ request.id }}"
+                            >
+                                <span>Accept</span>
+                                <span>→</span>
+                            </button>
+
+
+                            <button
+                                type="button"
+                                class="reject-borrow request-reject"
+                                data-request-id="{{ request.id }}"
+                            >
+                                Reject
+                            </button>
+
+                        </div>
+
+                    </article>
+
+                {% endfor %}
+
+            </div>
+
+        {% else %}
+
+            <div class="requests-empty">
+
+                <span>
+                    BORROWING REQUESTS
+                </span>
+
+                <h3>
+                    No pending requests
+                </h3>
+
+                <p>
+                    There are currently no borrowing requests waiting for review.
+                </p>
+
+            </div>
+
+        {% endif %}
+
+    </section>
+
+
+    <!-- =====================================================
+         RETURN REQUESTS
+         ===================================================== -->
+
+    <section class="requests-section return-section">
+
+        <div class="requests-section-heading">
+
+            <div>
+
+                <span>
+                    RETURNING
+                </span>
+
+                <h2>
+                    Requests for returning
+                </h2>
+
+            </div>
+
+            <span class="requests-section-number">
+                02
+            </span>
+
+        </div>
+
+
+        {% if return_request %}
+
+            <div class="requests-list">
+
+                <!-- TABLE HEADER -->
+
+                <div class="request-row request-row-header">
+
+                    <span>
+                        #
+                    </span>
+
+                    <span>
+                        MEMBER
+                    </span>
+
+                    <span>
+                        BOOK
+                    </span>
+
+                    <span>
+                        REQUEST DATE
+                    </span>
+
+                    <span>
+                        TYPE
+                    </span>
+
+                    <span>
+                        ACTION
+                    </span>
+
+                </div>
+
+
+                <!-- REQUESTS -->
+
+                {% for request in return_request %}
+
+                    <article
+                        class="request-row"
+                        id="request-{{ request.id }}"
+                    >
+
+                        <span class="request-number">
+                            {{ forloop.counter|stringformat:"02d" }}
+                        </span>
+
+
+                        <div class="request-member">
+
+                            <span class="request-mobile-label">
+                                MEMBER
+                            </span>
+
+                            <strong>
+                                {{ request.user.username }}
+                            </strong>
+
+                        </div>
+
+
+                        <div class="request-book">
+
+                            <span class="request-mobile-label">
+                                BOOK
+                            </span>
+
+                            <a href="{{ request.book.get_absolute_url }}">
+                                {{ request.book.title }}
+                            </a>
+
+                        </div>
+
+
+                        <div class="request-date">
+
+                            <span class="request-mobile-label">
+                                REQUEST DATE
+                            </span>
+
+                            {{ request.request_date }}
+
+                        </div>
+
+
+                        <div class="request-type">
+
+                            <span class="request-mobile-label">
+                                TYPE
+                            </span>
+
+                            <span class="request-type-value">
+                                {{ request.request_type }}
+                            </span>
+
+                        </div>
+
+
+                        <div class="request-actions">
+
+                            <button
+                                type="button"
+                                class="accept-return request-accept"
+                                data-request-id="{{ request.id }}"
+                            >
+                                <span>Accept return</span>
+                                <span>→</span>
+                            </button>
+
+                        </div>
+
+                    </article>
+
+                {% endfor %}
+
+            </div>
+
+        {% else %}
+
+            <div class="requests-empty">
+
+                <span>
+                    RETURN REQUESTS
+                </span>
+
+                <h3>
+                    No pending returns
+                </h3>
+
+                <p>
+                    There are currently no return requests waiting for review.
+                </p>
+
+            </div>
+
+        {% endif %}
+
+    </section>
+
+</section>
+
+
+<!-- =====================================================
+     JQUERY
+     ===================================================== -->
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+
 <script>
-    $(document).ready(function(){
-        $('.accept-borrow').click(function(){
-            var request_id = $(this).data('request-id')
-            $.ajax({
-                type: 'POST' ,
-                url: "{% url 'library:borrow_book' %}" ,
-                data : {
-                    'request_id': request_id ,
-                    'csrfmiddlewaretoken' : "{{ csrf_token }}"
-                } ,
-                
-                success: function(data){
-                    if (data.success){
-                        $('#request-' + request_id).remove()
-                        showMessage(data.message , data.message_type)
-                    }
-                    else {
-                        showMessage(data.message , data.message_type)
-                    }
-                } ,
-            });
+
+$(document).ready(function () {
+
+
+    /* =====================================================
+       ACCEPT BORROW
+       ===================================================== */
+
+    $('.accept-borrow').click(function () {
+
+        var button = $(this);
+
+        var request_id = button.data('request-id');
+
+
+        button.prop('disabled', true);
+
+
+        $.ajax({
+
+            type: 'POST',
+
+            url: "{% url 'library:borrow_book' %}",
+
+            data: {
+
+                'request_id': request_id,
+
+                'csrfmiddlewaretoken': "{{ csrf_token }}"
+
+            },
+
+            success: function (data) {
+
+                if (data.success) {
+
+                    $('#request-' + request_id).fadeOut(
+                        250,
+                        function () {
+                            $(this).remove();
+                        }
+                    );
+
+                    showMessage(
+                        data.message,
+                        data.message_type
+                    );
+
+                } else {
+
+                    button.prop('disabled', false);
+
+                    showMessage(
+                        data.message,
+                        data.message_type
+                    );
+
+                }
+
+            },
+
+            error: function () {
+
+                button.prop('disabled', false);
+
+            }
+
         });
-        $('.reject-borrow').click(function(){
-            var request_id = $(this).data('request-id')
-            $.ajax({
-                type: 'POST' ,
-                url: "{% url 'library:reject_borrow' %}" ,
-                data : {
-                    'request_id': request_id ,
-                    'csrfmiddlewaretoken' : "{{ csrf_token }}"
-                } ,
-                
-                success: function(data){
-                    if (data.success){
-                        $('#request-' + request_id).remove()
-                        showMessage(data.message , data.message_type)
-                    }
-                    else {
-                        showMessage(data.message , data.message_type)
-                    }
-                } ,
-            });
-        });
-        $('.accept-return').click(function(){
-            var request_id = $(this).data('request-id')
-            $.ajax({
-                type: 'POST' ,
-                url: "{% url 'library:return_request_accepting' %}" ,
-                data : {
-                    'request_id': request_id ,
-                    'csrfmiddlewaretoken' : "{{ csrf_token }}"
-                } ,
-                
-                success: function(data){
-                    if (data.success){
-                        $('#request-' + request_id).remove()
-                        showMessage(data.message , data.message_type)
-                    }
-                    else {
-                        showMessage(data.message , data.message_type)
-                    }
-                } ,
-            });
-        });
+
     });
+
+
+    /* =====================================================
+       REJECT BORROW
+       ===================================================== */
+
+    $('.reject-borrow').click(function () {
+
+        var button = $(this);
+
+        var request_id = button.data('request-id');
+
+
+        button.prop('disabled', true);
+
+
+        $.ajax({
+
+            type: 'POST',
+
+            url: "{% url 'library:reject_borrow' %}",
+
+            data: {
+
+                'request_id': request_id,
+
+                'csrfmiddlewaretoken': "{{ csrf_token }}"
+
+            },
+
+            success: function (data) {
+
+                if (data.success) {
+
+                    $('#request-' + request_id).fadeOut(
+                        250,
+                        function () {
+                            $(this).remove();
+                        }
+                    );
+
+                    showMessage(
+                        data.message,
+                        data.message_type
+                    );
+
+                } else {
+
+                    button.prop('disabled', false);
+
+                    showMessage(
+                        data.message,
+                        data.message_type
+                    );
+
+                }
+
+            },
+
+            error: function () {
+
+                button.prop('disabled', false);
+
+            }
+
+        });
+
+    });
+
+
+    /* =====================================================
+       ACCEPT RETURN
+       ===================================================== */
+
+    $('.accept-return').click(function () {
+
+        var button = $(this);
+
+        var request_id = button.data('request-id');
+
+
+        button.prop('disabled', true);
+
+
+        $.ajax({
+
+            type: 'POST',
+
+            url: "{% url 'library:return_request_accepting' %}",
+
+            data: {
+
+                'request_id': request_id,
+
+                'csrfmiddlewaretoken': "{{ csrf_token }}"
+
+            },
+
+            success: function (data) {
+
+                if (data.success) {
+
+                    $('#request-' + request_id).fadeOut(
+                        250,
+                        function () {
+                            $(this).remove();
+                        }
+                    );
+
+                    showMessage(
+                        data.message,
+                        data.message_type
+                    );
+
+                } else {
+
+                    button.prop('disabled', false);
+
+                    showMessage(
+                        data.message,
+                        data.message_type
+                    );
+
+                }
+
+            },
+
+            error: function () {
+
+                button.prop('disabled', false);
+
+            }
+
+        });
+
+    });
+
+});
+
 </script>
 
 {% endblock %}
+

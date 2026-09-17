@@ -1,0 +1,140 @@
+:root { --bg-primary: #0b0c0b; --bg-secondary: #111310; --bg-surface: #151714; --bg-surface-light: #1b1d19;
+
+--gold: #c6a15b; --gold-light: #e0c27d; --gold-dark: #8d6d32; --cream: #f3eee3; --text-primary: #ece8dd; --text-secondary: #aaa79d; --text-muted: #73736c; --border: rgba(255, 255, 255, 0.08); --border-gold: rgba(198, 161, 91, 0.35); --success: #65b891; --error: #d97979; --warning: #d5aa61; --info: #7ca6c7; --shadow-sm: 0 8px 25px rgba(0, 0, 0, 0.18); --shadow-lg: 0 25px 70px rgba(0, 0, 0, 0.38); --radius-sm: 8px; --radius-md: 14px; --radius-lg: 22px; --container: 1240px; --font-display: "Cormorant Garamond", Georgia, serif; --font-body: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; --transition: 220ms cubic-bezier(.22, 1, .36, 1); 
+
+} 
+*{box-sizing:border-box;}
+html { scroll-behavior: smooth; }
+
+body { margin: 0;
+
+min-height: 100vh; background: radial-gradient( circle at 15% 5%, rgba(198, 161, 91, 0.055), transparent 28% ), radial-gradient( circle at 90% 70%, rgba(198, 161, 91, 0.035), transparent 30% ), var(--bg-primary); color: var(--text-primary); font-family: var(--font-body); font-size: 15px; line-height: 1.7; overflow-x: hidden; 
+
+}
+
+body::selection { background: var(--gold); color: #111; }
+
+a { color: inherit; text-decoration: none; }
+
+button, input, textarea, select { font: inherit; }
+
+button { cursor: pointer; }
+
+img { max-width: 100%; display: block; }
+
+.site-background { position: fixed; inset: 0;
+
+pointer-events: none; z-index: -1; overflow: hidden; 
+
+}
+
+.background-orb { position: absolute;
+
+width: 450px; height: 450px; border-radius: 50%; filter: blur(120px); opacity: 0.08; 
+
+}
+
+.background-orb-one { top: -250px; left: -180px;
+
+background: var(--gold); 
+
+}
+
+.background-orb-two { right: -250px; bottom: -200px;
+
+background: #8c754d; 
+
+}
+
+.site-main { width: min( calc(100% - 40px), var(--container) );
+
+margin: 0 auto; padding: 58px 0 90px; 
+
+}
+
+.sr-only { position: absolute;
+
+width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; 
+
+}
+
+::placeholder { color: var(--text-muted); }
+
+input, textarea, select { width: 100%;
+
+color: var(--text-primary); background: rgba(255, 255, 255, 0.035); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 12px 14px; outline: none; transition: border-color var(--transition), background var(--transition), box-shadow var(--transition); 
+
+}
+
+input:focus, textarea:focus, select:focus { border-color: var(--border-gold);
+
+background: rgba(255, 255, 255, 0.055); box-shadow: 0 0 0 3px rgba(198, 161, 91, 0.08); 
+
+}
+
+textarea { min-height: 130px;
+
+resize: vertical; 
+
+}
+
+select { appearance: auto; }
+
+button { border: 0; }
+
+hr { border: 0;
+
+border-top: 1px solid var(--border); margin: 35px 0; 
+
+}
+
+h1, h2, h3, h4, h5, h6 { margin-top: 0;
+
+color: var(--cream); font-family: var(--font-display); font-weight: 600; line-height: 1.1; letter-spacing: -0.02em; 
+
+}
+
+h1 { font-size: clamp(42px, 6vw, 78px); }
+
+h2 { font-size: clamp(32px, 4vw, 52px); }
+
+h3 { font-size: 30px; }
+
+h4 { font-size: 23px; }
+
+p { color: var(--text-secondary); }
+
+a { transition: color var(--transition), opacity var(--transition); }
+
+a:hover { color: var(--gold-light); }
+
+::selection { background: rgba(198, 161, 91, 0.85); color: #111; }
+
+/* ========================================= SCROLLBAR ========================================= */
+
+::-webkit-scrollbar { width: 9px; }
+
+::-webkit-scrollbar-track { background: var(--bg-primary); }
+
+::-webkit-scrollbar-thumb { background: #292a25;
+
+border-radius: 20px; 
+
+}
+
+::-webkit-scrollbar-thumb:hover { background: var(--gold-dark); }
+
+/* ========================================= RESPONSIVE ========================================= */
+
+@media (max-width: 900px) {
+
+.site-main { width: min( calc(100% - 30px), var(--container) ); padding-top: 40px; } 
+
+}
+
+@media (max-width: 600px) {
+
+body { font-size: 14px; } .site-main { width: calc(100% - 24px); padding-top: 30px; padding-bottom: 60px; } h1 { font-size: 44px; } h2 { font-size: 35px; } 
+
+}
+

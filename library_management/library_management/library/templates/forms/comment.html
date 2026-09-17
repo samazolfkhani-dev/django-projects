@@ -3,7 +3,7 @@
 {% load jformat %}
 
 {% block body %}
-    <form method="post" action="{% url 'library:book_comments' book.id %}">
+    <form method="post" action="{% url 'library:book_comment' book.id %}">
         {% csrf_token %}
         {{ form.as_p }}
         <input type="submit" value="Add Comment">

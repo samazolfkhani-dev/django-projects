@@ -1,128 +1,702 @@
 {% extends 'parent/base.html' %}
-    {% block title %}Member Profile{% endblock %}
-    {% block body %}
-        <h2> Member Profile :</h2>
-        <h3>
-            <p>Username : {{ member.username }}</p>
-            <p>First Name : {{ member.first_name }}</p>
-            <p>Last Name : {{ member.last_name }}</p>
-            <p>Phone : {{ member.phone }}</p>
-        </h3>
-        <hr>
-    <h3>Loan List : </h3>
-    <br>
-    <table style="width:50%; border-collapse: collapse;">
-        <tr>
-            <th style="border:2px solid orange;">Row</th>
-            <th style="border:2px solid orange;">Book Name</th>
-            <th style="border:2px solid orange;">Borrow Date</th>
-            <th style="border:2px solid orange;">Due Date</th>
-            <th style="border:2px solid orange;">Return Date</th>
-            <th style="border:2px solid orange;">Borrow Librarian</th>
-            <th style="border:2px solid orange;">Return Librarian</th>
-            <th style="border:2px solid orange;">Status</th>
-            <th style="border:2px solid orange;">Return</th>
-        </tr>
 
-        {% for loan in loans %}
-        <tr id="loan-{{ loan.id }}">
-            <td style="border:2px solid orange;">{{ forloop.counter }}</td>
-            <td style="border:2px solid orange;">
-                <a href="{{ loan.book.get_absolute_url }}">{{ loan.book.title }}</a>
-            </td>
-            <td style="border:2px solid orange;">{{ loan.borrow_date }}</td>
-            <td style="border:2px solid orange;">{{ loan.due_date }}</td>
-            <td style="border:2px solid orange;">{{ loan.return_date }}</td>
-            <td style="border:2px solid orange;"><a href="{{ loan.borrow_librarian.get_absolute_url }}">{{ loan.borrow_librarian }}</a></td>
-            <td style="border:2px solid orange;"><a href="{{ loan.return_librarian.get_absolute_url }}">{{ loan.return_librarian }}</a></td>
-            <td style="border:2px solid orange;">{{ loan.status }}</td>
-            <td style="border:2px solid orange;">
-                <button class="return-request" data-loan-id="{{ loan.id }}">
-                    Return
+{% block title %}
+    {{ member.username }} — Member Profile
+{% endblock %}
+
+{% block body %}
+
+<section class="member-page">
+
+
+    <!-- =====================================================
+         MEMBER HEADER
+         ===================================================== -->
+
+    <header class="member-header">
+
+        <div class="member-header-main">
+
+            <span class="member-eyebrow">
+                HORIZON LIBRARY · MEMBER
+            </span>
+
+            <h1>
+                {{ member.first_name }}
+                <span>{{ member.last_name }}</span>
+            </h1>
+
+            <p class="member-username">
+                @{{ member.username }}
+            </p>
+
+        </div>
+
+
+        <div class="member-header-contact">
+
+            <div class="member-contact-item">
+
+                <span>
+                    PHONE
+                </span>
+
+                <strong>
+                    {{ member.phone|default:"—" }}
+                </strong>
+
+            </div>
+
+        </div>
+
+    </header>
+
+
+    <!-- =====================================================
+         MEMBER INFORMATION
+         ===================================================== -->
+
+    <section class="member-information">
+
+        <div class="member-section-heading">
+
+            <div>
+
+                <span>
+                    PROFILE
+                </span>
+
+                <h2>
+                    Member information
+                </h2>
+
+            </div>
+
+            <span class="member-section-number">
+                01
+            </span>
+
+        </div>
+
+
+        <div class="member-info-list">
+
+            <div class="member-info-row">
+
+                <span>
+                    USERNAME
+                </span>
+
+                <strong>
+                    {{ member.username }}
+                </strong>
+
+            </div>
+
+
+            <div class="member-info-row">
+
+                <span>
+                    FIRST NAME
+                </span>
+
+                <strong>
+                    {{ member.first_name|default:"—" }}
+                </strong>
+
+            </div>
+
+
+            <div class="member-info-row">
+
+                <span>
+                    LAST NAME
+                </span>
+
+                <strong>
+                    {{ member.last_name|default:"—" }}
+                </strong>
+
+            </div>
+
+
+            <div class="member-info-row">
+
+                <span>
+                    PHONE
+                </span>
+
+                <strong>
+                    {{ member.phone|default:"—" }}
+                </strong>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- =====================================================
+         LOANS
+         ===================================================== -->
+
+    <section class="member-section">
+
+        <div class="member-section-heading">
+
+            <div>
+
+                <span>
+                    LOAN ACTIVITY
+                </span>
+
+                <h2>
+                    Your books
+                </h2>
+
+            </div>
+
+            <span class="member-section-number">
+                02
+            </span>
+
+        </div>
+
+
+        {% if loans %}
+
+            <div class="member-loans-list">
+
+                <!-- HEADER -->
+
+                <div class="member-loan-row member-loan-header">
+
+                    <span>#</span>
+                    <span>BOOK</span>
+                    <span>BORROWED</span>
+                    <span>DUE</span>
+                    <span>RETURNED</span>
+                    <span>LIBRARIAN</span>
+                    <span>STATUS</span>
+                    <span>ACTION</span>
+
+                </div>
+
+
+                {% for loan in loans %}
+
+                    <article
+                        class="member-loan-row"
+                        id="loan-{{ loan.id }}"
+                    >
+
+
+                        <!-- NUMBER -->
+
+                        <span class="member-loan-number">
+
+                            {{ forloop.counter|stringformat:"02d" }}
+
+                        </span>
+
+
+                        <!-- BOOK -->
+
+                        <div class="member-loan-book">
+
+                            <span class="member-mobile-label">
+                                BOOK
+                            </span>
+
+                            <a href="{{ loan.book.get_absolute_url }}">
+                                {{ loan.book.title }}
+                            </a>
+
+                        </div>
+
+
+                        <!-- BORROW DATE -->
+
+                        <div class="member-loan-date">
+
+                            <span class="member-mobile-label">
+                                BORROWED
+                            </span>
+
+                            {{ loan.borrow_date }}
+
+                        </div>
+
+
+                        <!-- DUE DATE -->
+
+                        <div class="member-loan-date">
+
+                            <span class="member-mobile-label">
+                                DUE
+                            </span>
+
+                            {{ loan.due_date }}
+
+                        </div>
+
+
+                        <!-- RETURN DATE -->
+
+                        <div class="member-loan-date">
+
+                            <span class="member-mobile-label">
+                                RETURNED
+                            </span>
+
+                            {{ loan.return_date|default:"—" }}
+
+                        </div>
+
+
+                        <!-- LIBRARIAN -->
+
+                        <div class="member-loan-librarians">
+
+                            <span class="member-mobile-label">
+                                LIBRARIAN
+                            </span>
+
+                            {% if loan.borrow_librarian %}
+
+                                <a
+                                    href="{{ loan.borrow_librarian.get_absolute_url }}"
+                                >
+                                    {{ loan.borrow_librarian }}
+                                </a>
+
+                            {% else %}
+
+                                <span>—</span>
+
+                            {% endif %}
+
+                        </div>
+
+
+                        <!-- STATUS -->
+
+                        <div class="member-loan-status">
+
+                            <span class="member-mobile-label">
+                                STATUS
+                            </span>
+
+                            <span>
+                                {{ loan.status }}
+                            </span>
+
+                        </div>
+
+
+                        <!-- RETURN -->
+
+                        <div class="member-loan-action">
+
+                            {% if not loan.return_date %}
+
+                                <button
+                                    type="button"
+                                    class="return-request"
+                                    data-loan-id="{{ loan.id }}"
+                                >
+                                    Return
+                                    <span>→</span>
+                                </button>
+
+                            {% else %}
+
+                                <span class="member-returned">
+                                    Returned
+                                </span>
+
+                            {% endif %}
+
+                        </div>
+
+                    </article>
+
+                {% endfor %}
+
+            </div>
+
+        {% else %}
+
+            <div class="member-empty">
+
+                <span>
+                    LOAN ACTIVITY
+                </span>
+
+                <h3>
+                    No books yet
+                </h3>
+
+                <p>
+                    You currently have no loan records.
+                </p>
+
+            </div>
+
+        {% endif %}
+
+    </section>
+
+
+    <!-- =====================================================
+         REQUESTS
+         ===================================================== -->
+
+    <section class="member-section">
+
+        <div class="member-section-heading">
+
+            <div>
+
+                <span>
+                    REQUEST ACTIVITY
+                </span>
+
+                <h2>
+                    Your requests
+                </h2>
+
+            </div>
+
+            <span class="member-section-number">
+                03
+            </span>
+
+        </div>
+
+
+        {% if requests %}
+
+            <div class="member-requests-list">
+
+                <div class="member-request-row member-request-header">
+
+                    <span>#</span>
+                    <span>BOOK</span>
+                    <span>REQUEST DATE</span>
+                    <span>TYPE</span>
+
+                </div>
+
+
+                {% for request in requests %}
+
+                    <article class="member-request-row">
+
+                        <span class="member-request-number">
+                            {{ forloop.counter|stringformat:"02d" }}
+                        </span>
+
+
+                        <div class="member-request-book">
+
+                            <span class="member-mobile-label">
+                                BOOK
+                            </span>
+
+                            <a href="{{ request.book.get_absolute_url }}">
+                                {{ request.book.title }}
+                            </a>
+
+                        </div>
+
+
+                        <div class="member-request-date">
+
+                            <span class="member-mobile-label">
+                                REQUEST DATE
+                            </span>
+
+                            {{ request.request_date }}
+
+                        </div>
+
+
+                        <div class="member-request-type">
+
+                            <span class="member-mobile-label">
+                                TYPE
+                            </span>
+
+                            {{ request.request_type }}
+
+                        </div>
+
+                    </article>
+
+                {% endfor %}
+
+            </div>
+
+        {% else %}
+
+            <div class="member-empty">
+
+                <span>
+                    REQUEST ACTIVITY
+                </span>
+
+                <h3>
+                    No pending requests
+                </h3>
+
+                <p>
+                    You currently have no requests in the system.
+                </p>
+
+            </div>
+
+        {% endif %}
+
+    </section>
+
+
+    <!-- =====================================================
+         COMMENTS
+         ===================================================== -->
+
+    <section class="member-section member-comments-section">
+
+        <div class="member-section-heading">
+
+            <div>
+
+                <span>
+                    READER ACTIVITY
+                </span>
+
+                <h2>
+                    Your comments
+                </h2>
+
+            </div>
+
+            <span class="member-section-number">
+                04
+            </span>
+
+        </div>
+
+
+        {% if comments %}
+
+            <div class="member-comments-list">
+
+                {% for comment in comments %}
+
+                    <article class="member-comment-row">
+
+                        <span class="member-comment-number">
+                            {{ forloop.counter|stringformat:"02d" }}
+                        </span>
+
+
+                        <div class="member-comment-book">
+
+                            <span>
+                                BOOK
+                            </span>
+
+                            <a href="{{ comment.book.get_absolute_url }}">
+                                {{ comment.book.title }}
+                            </a>
+
+                        </div>
+
+
+                        <div class="member-comment-text">
+
+                            <span>
+                                COMMENT
+                            </span>
+
+                            <p>
+                                {{ comment.body|truncatewords:28 }}
+                            </p>
+
+                        </div>
+
+
+                        <div class="member-comment-rating">
+
+                            <span>
+                                RATING
+                            </span>
+
+                            <p>
+                                —
+                            </p>
+
+                        </div>
+
+                    </article>
+
+                {% endfor %}
+
+            </div>
+
+        {% else %}
+
+            <div class="member-empty">
+
+                <span>
+                    READER ACTIVITY
+                </span>
+
+                <h3>
+                    No comments yet
+                </h3>
+
+                <p>
+                    You have not posted any comments yet.
+                </p>
+
+            </div>
+
+        {% endif %}
+
+    </section>
+
+
+    <!-- =====================================================
+         ACCOUNT
+         ===================================================== -->
+
+    <section class="member-account">
+
+        <div>
+
+            <span>
+                ACCOUNT
+            </span>
+
+            <h2>
+                Manage your account
+            </h2>
+
+        </div>
+
+
+        <div class="member-account-actions">
+
+            <a
+                href="{% url 'library:password_change' %}"
+                class="member-password"
+            >
+                Change password
+                <span>→</span>
+            </a>
+
+
+            <form
+                action="{% url 'library:logout' %}"
+                method="post"
+            >
+
+                {% csrf_token %}
+
+                <button
+                    type="submit"
+                    class="member-logout"
+                >
+                    Logout
                 </button>
-            </td>
-        </tr>
-        {% endfor %}
-    </table>
-    <hr>
-    <h3>Request List :</h3>
-    <br>
-    <table style="width:50%; border-collapse: collapse;">
-        <tr>
-            <th style="border:2px solid orange;">Row</th>
-            <th style="border:2px solid orange;">Username</th>
-            <th style="border:2px solid orange;">Book Name</th>
-            <th style="border:2px solid orange;">Request Date</th>
-            <th style="border:2px solid orange;">Request Type</th>
-        </tr>
 
-        {% for request in requests %}
-        <tr>
-            <td style="border:2px solid orange;">{{ forloop.counter }}</td>
-            <td style="border:2px solid orange;">
-                {{ request.user.username }}</a>
-            </td>
-            <td style="border:2px solid orange;"><a href="{{ request.book.get_absolute_url }}">{{ request.book.title }}</a></td>
-            <td style="border:2px solid orange;">{{ request.request_date}}</td>
-            <td style="border:2px solid orange;">{{ request.request_type}}</td>
-            
-        </tr>
-        {% endfor %}
-    </table>
-    <hr>
-    <h3>Comments : </h3>
-    <br>
-    <table style="width:50%; border-collapse: collapse;">
-        <tr>
-            <th style="border:2px solid orange;">Row</th>
-            <th style="border:2px solid orange;">Book Name</th>
-            <th style="border:2px solid orange;">Text</th>
-            <th style="border:2px solid orange;">Rating</th>
-        </tr>
+            </form>
 
-        {% for comment in comments %}
-        <tr>
-            <td style="border:2px solid orange;">{{ forloop.counter }}</td>
-            <td style="border:2px solid rgb(0, 255, 204);">
-                <a href="{{ comment.book.get_absolute_url }}">{{ comment.book.title }}</a>
-            </td>
-            <td style="border:2px solid rgb(0, 238, 255);">{{ comment.body | truncatewords:4 }}</td>
-        </tr>
-        {% endfor %}
-    </table>
-        <br>
-        <a href="{% url 'library:password_change' %}">Change Password</a>
-        <br>
-        <br>
-        <form action="{% url 'library:logout' %}" method="post">
-        {% csrf_token %}
-        <button type="submit">Logout</button>
+        </div>
+
+    </section>
+
+</section>
+
+
+<!-- =====================================================
+     JQUERY
+     ===================================================== -->
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
-<script>
-    $(document).ready(function(){
-        $('.return-request').click(function(){
-            var loan_id = $(this).data('loan-id')
-            $.ajax({
-                type: 'POST',
-                url: "{% url 'library:return_request' %}" ,
-                data: {
-                    'loan_id' : loan_id ,
-                    'csrfmiddlewaretoken' : '{{ csrf_token }}'
-                } ,
 
-                success : function(data){
-                    if (data.success){
-                        $('#loan-' + loan_id).remove()
-                        showMessage(data.message , data.message_type)
-                    }
-                    else {
-                        showMessage(data.message , data.message_type)
-                    }
+<script>
+
+$(document).ready(function () {
+
+    $('.return-request').click(function () {
+
+        var button = $(this);
+
+        var loan_id = button.data('loan-id');
+
+
+        button.prop('disabled', true);
+
+
+        $.ajax({
+
+            type: 'POST',
+
+            url: "{% url 'library:return_request' %}",
+
+            data: {
+
+                'loan_id': loan_id,
+
+                'csrfmiddlewaretoken': '{{ csrf_token }}'
+
+            },
+
+            success: function (data) {
+
+                if (data.success) {
+
+                    $('#loan-' + loan_id).fadeOut(
+                        250,
+                        function () {
+                            $(this).remove();
+                        }
+                    );
+
+                    showMessage(
+                        data.message,
+                        data.message_type
+                    );
+
+                } else {
+
+                    button.prop('disabled', false);
+
+                    showMessage(
+                        data.message,
+                        data.message_type
+                    );
+
                 }
-            })
-        })
-    })
+
+            },
+
+            error: function () {
+
+                button.prop('disabled', false);
+
+            }
+
+        });
+
+    });
+
+});
+
 </script>
 
 {% endblock %}
