@@ -189,7 +189,7 @@ class Comment(models.Model):
 class Image(models.Model):
     title = models.CharField(null =True , blank = True)
     description = models.TextField(null =True , blank = True)
-    image_file = ResizedImageField(upload_to = 'book_images/' , null = True , blank = True)
+    image_file = ResizedImageField(upload_to = 'book_images/' , null = True , blank = True , force_format=None)
     book = models.ForeignKey(Book , on_delete = models.CASCADE , related_name = 'images')
     created_at = models.DateTimeField(auto_now_add = True)
 
