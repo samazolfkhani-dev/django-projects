@@ -1,0 +1,80 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>سیستم نشانه گذاری تصاویر</title>
+
+    <link rel="stylesheet"
+          href="{% static 'annotations/style.css' %}">
+</head>
+
+<body>
+
+    <main class="container">
+
+        <header>
+            <h1>سیستم نشانه گذاری تصاویر</h1>
+            <p>يک تصویر بارگذاری کنید : </p>
+        </header>
+
+
+        <section class="upload-section">
+
+            <h2>بارگذاری تصویر</h2>
+
+            <form id="upload-form">
+
+                {% csrf_token %}
+
+                <input
+                    type="file"
+                    id="image-input"
+                    accept="image/*"
+                    required
+                >
+
+                <button type="submit" id="upload-button">
+                    بارگذاری / جایگزینی
+                </button>
+
+            </form>
+
+            <p id="upload-message"></p>
+
+        </section>
+
+
+        <section class="image-section">
+
+            <h2>تصویر بارگذاری شده : </h2>
+
+            <div id="image-container">
+
+                <p id="empty-message">
+                    هیچ تصویری آپلود نشده است.
+                </p>
+
+                <img
+                    id="current-image"
+                    alt="Current uploaded image"
+                    hidden
+                >
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <script src="{% static 'annotations/app.js' %}"></script>
+
+</body>
+</html>
