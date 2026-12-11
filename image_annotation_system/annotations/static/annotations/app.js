@@ -193,22 +193,35 @@ async function loadActiveImage() {
 // =====================================
 
 function getCanvasPosition(event) {
-
     const rect = canvas.getBoundingClientRect();
 
     const scaleX = canvas.width / rect.width;
-
     const scaleY = canvas.height / rect.height;
 
+    const x = (event.clientX - rect.left) * scaleX;
+    const y = (event.clientY - rect.top) * scaleY;
 
     return {
-
-        x: (event.clientX - rect.left) * scaleX,
-
-        y: (event.clientY - rect.top) * scaleY
-
+        x: Math.max(0, Math.min(canvas.width, x)),
+        y: Math.max(0, Math.min(canvas.height, y))
     };
+}
 
+function normalizePoint(point) {
+    return {
+        x: point.x / canvas.width,
+        y: point.y / canvas.height
+    };
+}
+
+function denormalizeShape(shape) {
+    return {
+        ...shape,
+        startX: shape.startX * canvas.width,
+        startY: shape.startY * canvas.height,
+        endX: shape.endX * canvas.width,
+        endY: shape.endY * canvas.height
+    };
 }
 
 
@@ -324,9 +337,8 @@ function redrawCanvas() {
 
 
     shapes.forEach(shape => {
-
-        drawShape(shape);
-
+        const pixelShape = denormalizeShape(shape);
+        drawShape(pixelShape);
     });
 
 
@@ -416,23 +428,17 @@ canvas.addEventListener("pointerup", function (event) {
         currentPoint.y - startPoint.y
     );
 
-
     if (distance > 1) {
+        const normalizedStart = normalizePoint(startPoint);
+        const normalizedEnd = normalizePoint(currentPoint);
 
         shapes.push({
-
             type: activeTool,
-
-            startX: startPoint.x,
-
-            startY: startPoint.y,
-
-            endX: currentPoint.x,
-
-            endY: currentPoint.y
-
+            startX: normalizedStart.x,
+            startY: normalizedStart.y,
+            endX: normalizedEnd.x,
+            endY: normalizedEnd.y
         });
-
     }
 
 
