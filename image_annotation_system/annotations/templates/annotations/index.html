@@ -1,3 +1,4 @@
+
 {% load static %}
 
 <!DOCTYPE html>
@@ -21,9 +22,11 @@
 
         <header>
             <h1>سیستم نشانه گذاری تصاویر</h1>
-            <p>يک تصویر بارگذاری کنید : </p>
+            <p>تصویر موردنظر خود را بارگذاری و نشانه‌گذاری کنید.</p>
         </header>
 
+
+        <!-- Image Upload -->
 
         <section class="upload-section">
 
@@ -41,7 +44,7 @@
                 >
 
                 <button type="submit" id="upload-button">
-                    بارگذاری / جایگزینی
+                    بارگذاری / جایگزینی تصویر
                 </button>
 
             </form>
@@ -51,21 +54,62 @@
         </section>
 
 
+        <!-- Annotation Workspace -->
+
         <section class="image-section">
 
-            <h2>تصویر بارگذاری شده : </h2>
+            <h2>محیط نشانه‌گذاری تصویر</h2>
+
+
+            <!-- Drawing Tools -->
+
+            <div class="toolbar">
+
+                <button
+                    type="button"
+                    class="tool-button active"
+                    data-tool="rectangle"
+                    aria-pressed="true"
+                    disabled
+                >
+                    مستطیل
+                </button>
+
+                <button
+                    type="button"
+                    class="tool-button"
+                    data-tool="circle"
+                    aria-pressed="false"
+                    disabled
+                >
+                    دایره
+                </button>
+
+                <button
+                    type="button"
+                    class="tool-button"
+                    data-tool="line"
+                    aria-pressed="false"
+                    disabled
+                >
+                    خط
+                </button>
+
+            </div>
+
+
+            <!-- Canvas -->
 
             <div id="image-container">
 
                 <p id="empty-message">
-                    هیچ تصویری آپلود نشده است.
+                    هنوز تصویری بارگذاری نشده است.
                 </p>
 
-                <img
-                    id="current-image"
-                    alt="Current uploaded image"
+                <canvas
+                    id="annotation-canvas"
                     hidden
-                >
+                ></canvas>
 
             </div>
 
