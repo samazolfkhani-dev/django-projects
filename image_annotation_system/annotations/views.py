@@ -1,11 +1,11 @@
-from django.shortcuts import render
+from django.shortcuts import render, get_object_or_404
 from django.db import transaction
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework import status
 from rest_framework.parsers import MultiPartParser, FormParser
-from .models import Image
-from .serializers import ImageSerializer
+from .models import Image, Annotation
+from .serializers import ImageSerializer, AnnotationSerializer
 
 
 def index_page(request):
@@ -68,3 +68,33 @@ class ImageUploadAPIView(APIView):
             response_serializer.data,
             status=status.HTTP_201_CREATED
         )
+
+
+class ImageAnnotationAPIView(APIView):
+
+    def post(self, request, image_id):
+
+        image = get_object_or_404(
+            Image,
+            id=image_id
+        )
+
+        serializer = AnnotationSerializer(
+            data=request.data
+        )
+
+        if not serializer.is_valid():
+            return Response(
+                serializer.errors,
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        annotation = serializer.save(
+            image=image
+        )
+
+        return Response(
+            AnnotationSerializer(annotation).data,
+            status=status.HTTP_201_CREATED
+        )
+

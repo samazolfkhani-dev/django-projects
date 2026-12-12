@@ -17,13 +17,17 @@ const emptyMessage = document.getElementById("empty-message");
 const uploadMessage = document.getElementById("upload-message");
 
 const toolButtons = document.querySelectorAll(".tool-button");
-
+const annotationMessage = document.getElementById(
+    "annotation-message"
+);
 
 // =====================================
 // 2. Application State
 // =====================================
 
 let currentImage = null;
+
+let currentImageId = null;
 
 let activeTool = "rectangle";
 
@@ -47,6 +51,47 @@ function getCSRFToken() {
     ).value;
 
 }
+
+
+async function saveAnnotation(imageId, shape) {
+
+    const payload = {
+        shape_type: shape.type,
+        start_x: shape.startX,
+        start_y: shape.startY,
+        end_x: shape.endX,
+        end_y: shape.endY
+    };
+
+    const response = await fetch(
+        `/api/images/${imageId}/annotations/`,
+        {
+            method: "POST",
+
+            headers: {
+                "Content-Type": "application/json",
+                "X-CSRFToken": getCSRFToken()
+            },
+
+            body: JSON.stringify(payload)
+        }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+        const errorMessage = Object.values(data)
+            .flat()
+            .join(" ");
+
+        throw new Error(
+            errorMessage || "Annotation could not be saved."
+        );
+    }
+
+    return data;
+}
+
 
 
 // =====================================
@@ -96,6 +141,8 @@ function displayImage(imageData) {
 
         currentImage = null;
 
+        currentImageId = null;
+
         shapes = [];
 
         canvas.hidden = true;
@@ -114,6 +161,8 @@ function displayImage(imageData) {
     image.onload = function () {
 
         currentImage = image;
+
+        currentImageId = imageData.id;
 
         canvas.width = image.naturalWidth;
 
@@ -428,19 +477,41 @@ canvas.addEventListener("pointerup", function (event) {
         currentPoint.y - startPoint.y
     );
 
-    if (distance > 1) {
-        const normalizedStart = normalizePoint(startPoint);
-        const normalizedEnd = normalizePoint(currentPoint);
+    
+if (distance > 1 && currentImageId !== null) {
 
-        shapes.push({
-            type: activeTool,
-            startX: normalizedStart.x,
-            startY: normalizedStart.y,
-            endX: normalizedEnd.x,
-            endY: normalizedEnd.y
+    const normalizedStart = normalizePoint(startPoint);
+    const normalizedEnd = normalizePoint(currentPoint);
+
+    const newShape = {
+        type: activeTool,
+        startX: normalizedStart.x,
+        startY: normalizedStart.y,
+        endX: normalizedEnd.x,
+        endY: normalizedEnd.y
+    };
+
+    const imageId = currentImageId;
+
+    annotationMessage.textContent = "Saving annotation...";
+
+    saveAnnotation(imageId, newShape)
+        .then(() => {
+
+            if (currentImageId === imageId) {
+                shapes.push(newShape);
+                redrawCanvas();
+            }
+
+            annotationMessage.textContent =
+                "Annotation saved successfully!";
+        })
+        .catch(error => {
+
+            annotationMessage.textContent = error.message;
+            redrawCanvas();
         });
     }
-
 
     isDrawing = false;
 
