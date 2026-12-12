@@ -93,6 +93,39 @@ async function saveAnnotation(imageId, shape) {
 }
 
 
+async function loadAnnotations(imageId) {
+
+    const response = await fetch(
+        `/api/images/${imageId}/annotations/`
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+        throw new Error(
+            "Could not load annotations."
+        );
+    }
+
+    return data;
+}
+
+
+function mapAnnotationToShape(annotation) {
+
+    return {
+        id: annotation.id,
+        type: annotation.shape_type,
+
+        startX: annotation.start_x,
+        startY: annotation.start_y,
+
+        endX: annotation.end_x,
+        endY: annotation.end_y
+    };
+}
+
+
 
 // =====================================
 // 4. Enable / Disable Tools
@@ -158,39 +191,54 @@ function displayImage(imageData) {
     const image = new Image();
 
 
-    image.onload = function () {
+    
+image.onload = async function () {
 
-        currentImage = image;
+    currentImage = image;
+    currentImageId = imageData.id;
 
-        currentImageId = imageData.id;
+    canvas.width = image.naturalWidth;
+    canvas.height = image.naturalHeight;
 
-        canvas.width = image.naturalWidth;
+    shapes = [];
 
-        canvas.height = image.naturalHeight;
+    isDrawing = false;
+    startPoint = null;
+    currentPoint = null;
 
+    canvas.hidden = false;
+    emptyMessage.hidden = true;
 
-        shapes = [];
+    setToolsEnabled(true);
+    selectTool("rectangle");
 
-        isDrawing = false;
+    redrawCanvas();
 
-        startPoint = null;
+    const imageId = currentImageId;
 
-        currentPoint = null;
+    try {
 
+        const annotations = await loadAnnotations(imageId);
 
-        canvas.hidden = false;
+        if (currentImageId !== imageId) {
+            return;
+        }
 
-        emptyMessage.hidden = true;
-
-
-        setToolsEnabled(true);
-
-        selectTool("rectangle");
-
+        shapes = annotations.map(
+            mapAnnotationToShape
+        );
 
         redrawCanvas();
 
-    };
+    } catch (error) {
+
+        annotationMessage.textContent =
+            "Could not load saved annotations.";
+
+        console.error(error);
+    }
+};
+
 
 
     image.onerror = function () {

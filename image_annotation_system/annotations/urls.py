@@ -1,3 +1,4 @@
+
 from django.urls import path
 
 from .views import (
@@ -21,9 +22,10 @@ urlpatterns = [
         ImageUploadAPIView.as_view(),
         name="image-upload",
     ),
+
     path(
         "api/images/<int:image_id>/annotations/",
         ImageAnnotationAPIView.as_view(),
-        name="image-annotations"
+        name="image-annotations",
     ),
 ]
