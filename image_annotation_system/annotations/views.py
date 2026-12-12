@@ -99,23 +99,22 @@ class ImageAnnotationAPIView(APIView):
         )
     
     def get(self, request, image_id):
-    
-            image = get_object_or_404(
-                Image,
-                id=image_id
-            )
-    
-            annotations = Annotation.objects.filter(
-                image=image
-            ).order_by("created_at", "id")
-    
-            serializer = AnnotationSerializer(
-                annotations,
-                many=True
-            )
-    
-            return Response(
-                serializer.data,
-                status=status.HTTP_200_OK
-            )
-    
+
+        image = get_object_or_404(
+            Image,
+            id=image_id
+        )
+
+        annotations = Annotation.objects.filter(
+            image=image
+        ).order_by("created_at", "id")
+
+        serializer = AnnotationSerializer(
+            annotations,
+            many=True
+        )
+
+        return Response(
+            serializer.data,
+            status=status.HTTP_200_OK
+        )
