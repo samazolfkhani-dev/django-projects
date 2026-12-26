@@ -4,8 +4,13 @@ from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework import status
 from rest_framework.parsers import MultiPartParser, FormParser
-from .models import Image, Annotation
-from .serializers import ImageSerializer, AnnotationSerializer
+from .models import Image, Annotation, CariesRegion
+from .serializers import (
+    ImageSerializer,
+    AnnotationSerializer,
+    StudentSubmissionSerializer,
+)
+from .evaluation import evaluate_image, region_to_box
 
 
 def index_page(request):
@@ -116,5 +121,69 @@ class ImageAnnotationAPIView(APIView):
 
         return Response(
             serializer.data,
+            status=status.HTTP_200_OK
+        )
+
+class StudentEvaluationAPIView(APIView):
+
+    def post(self, request, image_id):
+
+        image = get_object_or_404(
+            Image,
+            id=image_id
+        )
+
+        serializer = StudentSubmissionSerializer(
+            data=request.data
+        )
+
+        if not serializer.is_valid():
+
+            return Response(
+                serializer.errors,
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        student_boxes = serializer.validated_data["boxes"]
+
+        try:
+
+            result = evaluate_image(
+                image=image,
+                student_boxes=student_boxes,
+                iou_threshold=0.5
+            )
+
+        except ValueError as error:
+
+            return Response(
+                {"detail": str(error)},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        correct_regions = []
+
+        regions = image.caries_regions.all().order_by("id")
+
+        for region in regions:
+
+            correct_regions.append({
+                "region_id": region.id,
+                "class_id": region.class_id,
+                **region_to_box(region)
+            })
+
+        response_data = {
+            "image_id": image.id,
+            "score": result["score"],
+            "true_positives": result["true_positives"],
+            "false_positives": result["false_positives"],
+            "false_negatives": result["false_negatives"],
+            "matches": result["matches"],
+            "correct_regions": correct_regions,
+        }
+
+        return Response(
+            response_data,
             status=status.HTTP_200_OK
         )

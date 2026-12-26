@@ -81,3 +81,66 @@ class AnnotationSerializer(serializers.ModelSerializer):
             "image",
             "created_at",
         ]
+
+MAX_STUDENT_BOXES = 20
+MAX_BOX_AREA = 0.60
+MAX_TOTAL_BOX_AREA = 0.65
+
+class StudentBoxSerializer(serializers.Serializer):
+
+    x_min = serializers.FloatField(min_value=0, max_value=1)
+    y_min = serializers.FloatField(min_value=0, max_value=1)
+    x_max = serializers.FloatField(min_value=0, max_value=1)
+    y_max = serializers.FloatField(min_value=0, max_value=1)
+
+    def validate(self, attrs):
+
+        if attrs["x_min"] >= attrs["x_max"]:
+            raise serializers.ValidationError(
+                "Invalid horizontal coordinates."
+            )
+
+        if attrs["y_min"] >= attrs["y_max"]:
+            raise serializers.ValidationError(
+                "Invalid vertical coordinates."
+            )
+
+        return attrs
+
+
+class StudentSubmissionSerializer(serializers.Serializer):
+
+    boxes = StudentBoxSerializer(
+        many=True,
+        allow_empty=True
+    )
+
+    def validate_boxes(self, boxes):
+
+        if len(boxes) > MAX_STUDENT_BOXES:
+            raise serializers.ValidationError(
+                "Too many selected regions."
+            )
+
+        total_area = 0
+
+        for box in boxes:
+
+            width = box["x_max"] - box["x_min"]
+            height = box["y_max"] - box["y_min"]
+
+            area = width * height
+
+            if area > MAX_BOX_AREA:
+                raise serializers.ValidationError(
+                    "A selected region is too large."
+                )
+
+            total_area += area
+
+        if total_area > MAX_TOTAL_BOX_AREA:
+            raise serializers.ValidationError(
+                "The total selected area is too large."
+            )
+
+        return boxes

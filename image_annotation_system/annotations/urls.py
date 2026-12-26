@@ -6,6 +6,7 @@ from .views import (
     ActiveImageAPIView,
     ImageUploadAPIView,
     ImageAnnotationAPIView,
+    StudentEvaluationAPIView,
 )
 
 urlpatterns = [
@@ -27,5 +28,11 @@ urlpatterns = [
         "api/images/<int:image_id>/annotations/",
         ImageAnnotationAPIView.as_view(),
         name="image-annotations",
+    ),
+
+    path(
+        "api/images/<int:image_id>/evaluate/",
+        StudentEvaluationAPIView.as_view(),
+        name="student-evaluation"
     ),
 ]
