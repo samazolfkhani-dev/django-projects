@@ -164,18 +164,13 @@ def import_dataset():
                     "is_active": False
                 }
             )
-
-            # Save image file only if it is not already stored
             if not image_obj.image:
-
                 with open(image_path, "rb") as file:
                     image_obj.image.save(
                         f"dental_dataset/{relative_key}",
                         File(file),
                         save=True
                     )
-
-            # Replace previous imported regions for this image
             CariesRegion.objects.filter(
                 image=image_obj
             ).delete()
